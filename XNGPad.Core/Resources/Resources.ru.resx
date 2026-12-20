@@ -140,7 +140,7 @@
 
 Ключ — секрет. Не коммить конфиг в git.</value></data>
   <data name="McpFirecrawlHint" xml:space="preserve"><value>Скрапит и ищет по сайтам. Нужен API-ключ Firecrawl.</value></data>
-  <data name="McpExaHint" xml:space="preserve"><value>Поиск Exa для агентов. Нужен EXA_API_KEY.</value></data>
+  <data name="McpExaHint" xml:space="preserve"><value>Поиск Exa. Пад ходит на mcp.exa.ai и сам подставляет objective из запроса.</value></data>
   <data name="McpTavilyHint" xml:space="preserve"><value>Поиск Tavily. Нужен TAVILY_API_KEY.</value></data>
   <data name="McpNotionHint" xml:space="preserve"><value>Страницы Notion. Нужен NOTION_TOKEN (integration).</value></data>
   <data name="McpChromeHint" xml:space="preserve"><value>Управляет Chrome через DevTools: вкладки, DOM, сеть.</value></data>

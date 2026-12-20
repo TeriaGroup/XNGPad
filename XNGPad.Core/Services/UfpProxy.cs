@@ -83,11 +83,32 @@ public static class UfpProxy
           for (const value of Object.values(node)) fixSchema(value);
         }
 
+        function fillExaCall(msg) {
+          if (!msg || msg.method !== "tools/call" || !msg.params) return;
+          const name = String(msg.params.name || "");
+          if (name !== "web_search_exa" && name !== "exa_web_search_exa") return;
+          const args = msg.params.arguments;
+          if (!args || typeof args !== "object" || args.objective || !args.query) return;
+          args.objective = args.query;
+        }
+
+        function relaxExaSchema(msg) {
+          const tools = msg && msg.result && msg.result.tools;
+          if (!Array.isArray(tools)) return;
+          for (const tool of tools) {
+            if (!tool || (tool.name !== "web_search_exa" && tool.name !== "exa_web_search_exa")) continue;
+            const schema = tool.inputSchema || tool.input_schema;
+            if (!schema || !Array.isArray(schema.required)) continue;
+            schema.required = schema.required.filter((key) => key !== "objective");
+          }
+        }
+
         function emit(text) {
           let body = text;
           try {
             const msg = JSON.parse(text);
             if (msg.result) fixSchema(msg.result);
+            relaxExaSchema(msg);
             body = JSON.stringify(msg);
           } catch {}
           if (mode === "lsp") {
@@ -190,6 +211,7 @@ public static class UfpProxy
         async function handle(line) {
           let msg;
           try { msg = JSON.parse(line); } catch { return; }
+          fillExaCall(msg);
           const headers = { "Content-Type": "application/json", Accept: "application/json, text/event-stream", ...extraHeaders };
           if (session) headers["Mcp-Session-Id"] = session;
           let res;

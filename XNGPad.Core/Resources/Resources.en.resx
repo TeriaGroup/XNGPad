@@ -140,7 +140,7 @@
 
 The key is a secret. Do not commit the config.</value></data>
   <data name="McpFirecrawlHint" xml:space="preserve"><value>Scrapes and searches sites. Needs a Firecrawl API key.</value></data>
-  <data name="McpExaHint" xml:space="preserve"><value>Exa search for agents. Needs EXA_API_KEY.</value></data>
+  <data name="McpExaHint" xml:space="preserve"><value>Exa search. The pad uses mcp.exa.ai and fills objective from the query.</value></data>
   <data name="McpTavilyHint" xml:space="preserve"><value>Tavily search. Needs TAVILY_API_KEY.</value></data>
   <data name="McpNotionHint" xml:space="preserve"><value>Notion pages. Needs NOTION_TOKEN (integration).</value></data>
   <data name="McpChromeHint" xml:space="preserve"><value>Controls Chrome via DevTools: tabs, DOM, network.</value></data>

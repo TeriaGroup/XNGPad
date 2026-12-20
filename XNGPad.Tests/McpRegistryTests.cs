@@ -250,6 +250,18 @@ public class McpRegistryTests
     }
 
     [Fact]
+    public void CreateNode_Exa_UsesHostedProxy()
+    {
+        var def = McpCatalog.All.First(x => x.Id == "exa");
+        var node = McpCatalog.CreateNode(def, new AppSettings(), "test-key");
+        Assert.Equal("local", node["type"]!.GetValue<string>());
+        Assert.Contains("schema-proxy.mjs", node["command"]!.AsArray().Last()!.GetValue<string>());
+        Assert.Contains("https://mcp.exa.ai/mcp", node["environment"]!["MCP_REMOTE_URL"]!.GetValue<string>());
+        Assert.Contains("x-api-key", node["environment"]!["MCP_REMOTE_HEADERS"]!.GetValue<string>());
+        Assert.False(McpCatalog.NeedsNpx(def));
+    }
+
+    [Fact]
     public void CreateNode_Mermaid_UsesLocalEntry()
     {
         var def = McpCatalog.All.First(x => x.Id == "mermaid");

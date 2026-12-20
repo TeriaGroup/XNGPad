@@ -70,7 +70,7 @@ public static class McpCatalog
         new("wikipedia", "Wikipedia", "McpWikiHint", "https://github.com/Rudra-ravi/wikipedia-mcp", "wikipedia-mcp"),
         new("youtube", "YouTube", "McpYoutubeHint", "https://github.com/anaisbetts/mcp-youtube", "@anaisbetts/mcp-youtube"),
         new("firecrawl", "Firecrawl", "McpFirecrawlHint", "https://github.com/firecrawl/firecrawl-mcp-server", "firecrawl-mcp", GuideKey: "GuideGeneric", TokenUrl: "https://www.firecrawl.dev/app/api-keys", TokenEnvKey: "FIRECRAWL_API_KEY"),
-        new("exa", "Exa", "McpExaHint", "https://github.com/exa-labs/exa-mcp-server", "exa-mcp-server", GuideKey: "GuideGeneric", TokenUrl: "https://dashboard.exa.ai/api-keys", TokenEnvKey: "EXA_API_KEY"),
+        new("exa", "Exa", "McpExaHint", "https://github.com/exa-labs/exa-mcp-server", "", GuideKey: "GuideGeneric", TokenUrl: "https://dashboard.exa.ai/api-keys", TokenEnvKey: "EXA_API_KEY", RemoteUrl: "https://mcp.exa.ai/mcp", TokenHeader: "x-api-key"),
         new("tavily", "Tavily", "McpTavilyHint", "https://github.com/tavily-ai/tavily-mcp", "tavily-mcp", GuideKey: "GuideGeneric", TokenUrl: "https://app.tavily.com/home", TokenEnvKey: "TAVILY_API_KEY"),
         new("notion", "Notion", "McpNotionHint", "https://github.com/makenotion/notion-mcp-server", "@notionhq/notion-mcp-server", GuideKey: "GuideGeneric", TokenUrl: "https://www.notion.so/my-integrations", TokenEnvKey: "NOTION_TOKEN"),
         new("chrome-devtools", "Chrome DevTools", "McpChromeHint", "https://github.com/ChromeDevTools/chrome-devtools-mcp", "chrome-devtools-mcp"),
