@@ -18,8 +18,68 @@ public static class UfpProxy
     {
         Directory.CreateDirectory(Dir());
         var path = ScriptPath();
-        if (!File.Exists(path) || File.ReadAllText(path) != Script)
-            File.WriteAllText(path, Script, new UTF8Encoding(false));
+        try
+        {
+            if (File.Exists(path) && File.ReadAllText(path) == Script)
+                return;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return;
+        }
+
+        var tmp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            File.WriteAllText(tmp, Script, new UTF8Encoding(false));
+            try
+            {
+                File.Move(tmp, path, overwrite: true);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // A running proxy may hold the old file open. Keep it if it is readable,
+                // otherwise fall back to an in-place write.
+                if (File.Exists(path))
+                {
+                    try
+                    {
+                        if (File.ReadAllText(path) == Script)
+                            return;
+                    }
+                    catch (Exception readEx) when (readEx is IOException or UnauthorizedAccessException)
+                    {
+                        return;
+                    }
+                }
+
+                try
+                {
+                    File.WriteAllText(path, Script, new UTF8Encoding(false));
+                }
+                catch (Exception writeEx) when (writeEx is IOException or UnauthorizedAccessException)
+                {
+                    if (!File.Exists(path))
+                        throw;
+                }
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            if (!File.Exists(path))
+                throw;
+        }
+        finally
+        {
+            try
+            {
+                if (File.Exists(tmp))
+                    File.Delete(tmp);
+            }
+            catch (Exception)
+            {
+            }
+        }
     }
 
     public static JsonObject Node() => Node(Url);
@@ -59,10 +119,9 @@ public static class UfpProxy
     }
 
     private const string Script = """
-        import https from "node:https";
         import { URL } from "node:url";
-        for (const key of ["HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy", "ALL_PROXY", "all_proxy"]) delete process.env[key];
-        process.env.NODE_USE_ENV_PROXY = "0";
+        const hasProxy = ["HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy", "ALL_PROXY", "all_proxy"].some((k) => (process.env[k] || "").trim());
+        process.env.NODE_USE_ENV_PROXY = hasProxy ? "1" : "0";
         const url = process.env.MCP_REMOTE_URL || process.env.UFP_MCP_URL || "https://agenticfabricationnetwork.ai/mcp";
         let extraHeaders = {};
         try { if (process.env.MCP_REMOTE_HEADERS) extraHeaders = JSON.parse(process.env.MCP_REMOTE_HEADERS); } catch {}
@@ -157,26 +216,24 @@ public static class UfpProxy
           }
         }
 
-        function postJson(target, headers, body) {
+        async function postJson(target, headers, body) {
           const u = new URL(target);
-          const payload = Buffer.from(body, "utf8");
-          return new Promise((resolve, reject) => {
-            let settled = false;
-            const finish = (value) => { if (!settled) { settled = true; resolve(value); } };
-            const req = https.request({
-              protocol: u.protocol,
-              hostname: u.hostname,
-              port: u.port || 443,
-              path: u.pathname + u.search,
-              method: "POST",
-              family: 4,
-              timeout: 20000,
-              headers: { ...headers, Host: u.host, "Content-Length": payload.length }
-            }, (res) => {
-              const ctype = String(res.headers["content-type"] || "");
-              if (ctype.includes("text/event-stream")) {
-                let pending = "";
-                const take = () => {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 20000);
+          try {
+            const res = await fetch(u, { method: "POST", headers, body, signal: controller.signal });
+            const ctype = res.headers.get("content-type") || "";
+            const sid = res.headers.get("mcp-session-id") || "";
+            if (ctype.includes("text/event-stream") && res.body) {
+              const reader = res.body.getReader();
+              const dec = new TextDecoder();
+              let pending = "";
+              let streamed = false;
+              try {
+                while (true) {
+                  const { done, value } = await reader.read();
+                  if (done) break;
+                  pending += dec.decode(value, { stream: true });
                   let sep;
                   while ((sep = pending.indexOf("\n\n")) >= 0) {
                     const block = pending.slice(0, sep);
@@ -184,29 +241,22 @@ public static class UfpProxy
                     const data = block.split("\n").filter((l) => l.startsWith("data:")).map((l) => l.slice(5).trim()).join("\n");
                     if (data && data !== "[DONE]") {
                       emit(data);
-                      finish({ status: res.statusCode || 0, headers: res.headers, text: "", streamed: true });
+                      streamed = true;
                     }
                   }
-                };
-                res.on("data", (c) => { pending += c.toString("utf8"); take(); });
-                res.on("end", () => {
-                  if (pending.trim()) { pending += "\n\n"; take(); }
-                  finish({ status: res.statusCode || 0, headers: res.headers, text: "", streamed: true });
-                });
-                return;
+                }
+              } catch (err) {
+                if (!streamed) throw err;
+              } finally {
+                try { await reader.cancel(); } catch {}
               }
-              const chunks = [];
-              res.on("data", (c) => chunks.push(c));
-              res.on("end", () => finish({
-                status: res.statusCode || 0,
-                headers: res.headers,
-                text: Buffer.concat(chunks).toString("utf8")
-              }));
-            });
-            req.on("timeout", () => req.destroy(new Error("timeout")));
-            req.on("error", (err) => { if (!settled) reject(err); });
-            req.end(payload);
-          });
+              return { status: res.status, sid, streamed: true, text: "" };
+            }
+            const text = await res.text();
+            return { status: res.status, sid, streamed: false, text };
+          } finally {
+            clearTimeout(timer);
+          }
         }
         async function handle(line) {
           let msg;
@@ -231,8 +281,7 @@ public static class UfpProxy
             if (msg.id != null) emit(JSON.stringify({ jsonrpc: "2.0", id: msg.id, error: { code: -32000, message: String(lastErr && lastErr.message || lastErr) + (cause ? " (" + cause + ")" : "") } }));
             return;
           }
-          const sid = res.headers["mcp-session-id"];
-          if (sid) session = Array.isArray(sid) ? sid[0] : sid;
+          if (res.sid) session = res.sid;
           if (res.status === 202) return;
           if (res.streamed) return;
           if (res.status < 200 || res.status >= 300) {

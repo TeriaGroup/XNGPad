@@ -32,6 +32,87 @@ public sealed class InstallService
 
     public bool IsOpenCodeInstalled() => FindOpenCode() != null;
 
+    public bool IsPythonInstalled() => FindPython() != null || FindPyLauncher() != null;
+
+    public const string Python312Version = "3.12.10";
+
+    public const string Python312InstallerUrl =
+        "https://www.python.org/ftp/python/3.12.10/python-3.12.10-amd64.exe";
+
+    public static string ManagedPythonDir() => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        Constants.SettingsFolderName,
+        "runtime",
+        "python312");
+
+    public static string? FindPython312()
+    {
+        var candidates = new List<string>
+        {
+            ManagedPythonDir(),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Python", "Python312"),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Python", "Python312"),
+            @"C:\Python312"
+        };
+        try
+        {
+            var programs = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Python");
+            if (Directory.Exists(programs))
+                candidates.AddRange(Directory.EnumerateDirectories(programs, "Python312*"));
+        }
+        catch (IOException)
+        {
+        }
+        catch (UnauthorizedAccessException)
+        {
+        }
+
+        foreach (var dir in candidates.Concat(PythonDirs().Where(d =>
+                     Path.GetFileName(d).Contains("312", StringComparison.Ordinal)
+                     || Path.GetFileName(d).Contains("3.12", StringComparison.Ordinal))))
+        {
+            var exe = Path.Combine(dir, "python.exe");
+            if (File.Exists(exe))
+                return exe;
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Installs an isolated Python 3.12 for OwnApi. It never touches PATH or .py
+    /// associations; XNGPad calls the installed python.exe directly.
+    /// </summary>
+    public async Task InstallPythonAsync(CancellationToken ct = default)
+    {
+        if (FindPython312() != null)
+            return;
+
+        var dir = ManagedPythonDir();
+        Directory.CreateDirectory(dir);
+        var installer = Path.Combine(Path.GetTempPath(), $"python-{Python312Version}-amd64.exe");
+        await DownloadAsync(Python312InstallerUrl, installer, ct).ConfigureAwait(false);
+        var args = new List<string>
+        {
+            "/quiet",
+            "InstallAllUsers=0",
+            "PrependPath=0",
+            "AssociateFiles=0",
+            "Shortcuts=0",
+            "Include_launcher=0",
+            "Include_test=0",
+            "Include_doc=0",
+            "Include_pip=1",
+            "Include_tcltk=1",
+            "TargetDir=" + dir
+        };
+        var result = await _runner.RunAsync(installer, args, InstallTimeout, ct).ConfigureAwait(false);
+        var py = Path.Combine(dir, "python.exe");
+        if (!File.Exists(py) && FindPython312() == null)
+            throw new XNGPadException("ErrorPythonInstall") { Detail = DockerError.ShortMessage(result.Combined) };
+        TryDelete(installer);
+    }
+
     public async Task InstallNodeAsync(CancellationToken ct = default)
     {
         if (IsNodeInstalled())
@@ -458,8 +539,16 @@ public sealed class InstallService
                 yield return d;
         }
 
+        foreach (var dir in ManagedPythonDirs())
+            yield return dir;
+
         foreach (var dir in ToolDirs())
             yield return dir;
+    }
+
+    private static IEnumerable<string> ManagedPythonDirs()
+    {
+        yield return ManagedPythonDir();
     }
 
     public static string? FindWinget()

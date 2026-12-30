@@ -1,135 +1,394 @@
 <?xml version="1.0" encoding="utf-8"?>
 <root>
-  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
-  <resheader name="version"><value>2.0</value></resheader>
-  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <data name="AppTitle" xml:space="preserve"><value>XNGPad</value></data>
-  <data name="LangRu" xml:space="preserve"><value>RU</value></data>
-  <data name="LangEn" xml:space="preserve"><value>EN</value></data>
-  <data name="Docker" xml:space="preserve"><value>Docker</value></data>
-  <data name="Searxng" xml:space="preserve"><value>SearXNG</value></data>
-  <data name="OpenCode" xml:space="preserve"><value>OpenCode</value></data>
-  <data name="DockerMissing" xml:space="preserve"><value>нет</value></data>
-  <data name="DockerInstalledNotRunning" xml:space="preserve"><value>установлен, не запущен</value></data>
-  <data name="DockerOk" xml:space="preserve"><value>ок</value></data>
-  <data name="SearxngOff" xml:space="preserve"><value>выключен</value></data>
-  <data name="SearxngPulling" xml:space="preserve"><value>качается</value></data>
-  <data name="SearxngStarting" xml:space="preserve"><value>запускается</value></data>
-  <data name="SearxngRunning" xml:space="preserve"><value>работает {0}</value></data>
-  <data name="OpenCodeConfigMissing" xml:space="preserve"><value>конфиг не найден</value></data>
-  <data name="OpenCodeMcpMissing" xml:space="preserve"><value>MCP не прописан</value></data>
-  <data name="OpenCodeConnected" xml:space="preserve"><value>подключён</value></data>
-  <data name="OpenCodeInvalidJson" xml:space="preserve"><value>конфиг повреждён</value></data>
-  <data name="DownloadDocker" xml:space="preserve"><value>Скачать Docker</value></data>
-  <data name="DownloadDockerHint" xml:space="preserve"><value>Установи Docker Desktop, затем нажми «Проверить снова».</value></data>
-  <data name="StartDocker" xml:space="preserve"><value>Запустить Docker</value></data>
-  <data name="EnableSearxng" xml:space="preserve"><value>Включить SearXNG</value></data>
-  <data name="DisableSearxng" xml:space="preserve"><value>Выключить SearXNG</value></data>
-  <data name="ConnectOpenCode" xml:space="preserve"><value>Подключить к OpenCode</value></data>
-  <data name="DisconnectOpenCode" xml:space="preserve"><value>Отключить от OpenCode</value></data>
-  <data name="OpenSearxng" xml:space="preserve"><value>Открыть SearXNG</value></data>
-  <data name="ShowLog" xml:space="preserve"><value>Показать лог</value></data>
-  <data name="OpenOpenCodeFolder" xml:space="preserve"><value>Открыть папку OpenCode</value></data>
-  <data name="LaunchOpenCode" xml:space="preserve"><value>Запустить OpenCode</value></data>
-  <data name="OcStart" xml:space="preserve"><value>Запуск</value></data>
-  <data name="OcRestart" xml:space="preserve"><value>Рестарт</value></data>
-  <data name="OcQuit" xml:space="preserve"><value>Стоп</value></data>
-  <data name="RestartOpenCode" xml:space="preserve"><value>Перезапустить OpenCode</value></data>
-  <data name="QuitOpenCode" xml:space="preserve"><value>Выключить OpenCode</value></data>
-  <data name="OpenCodeRestarted" xml:space="preserve"><value>OpenCode перезапущен.</value></data>
-  <data name="OpenCodeStarted" xml:space="preserve"><value>OpenCode запущен.</value></data>
-  <data name="OpenCodeMcpsDisabled" xml:space="preserve"><value>Отключил MCP, чтобы OpenCode запустился:</value></data>
-  <data name="OpenCodeStopped" xml:space="preserve"><value>OpenCode выключен.</value></data>
-  <data name="OpenCodeNotRunning" xml:space="preserve"><value>OpenCode не запущен.</value></data>
-  <data name="OpenCodeMissingLaunch" xml:space="preserve"><value>OpenCode не найден. Поставь его в «Установка».</value></data>
-  <data name="Install" xml:space="preserve"><value>Установка</value></data>
-  <data name="InstallHint" xml:space="preserve"><value>Здесь ставятся Node, Docker, OpenCode и MCP. Docker покажет запрос Windows.</value></data>
-  <data name="InstallNode" xml:space="preserve"><value>Установить Node.js</value></data>
-  <data name="InstallDockerApp" xml:space="preserve"><value>Установить Docker</value></data>
-  <data name="InstallOpenCode" xml:space="preserve"><value>Установить OpenCode</value></data>
-  <data name="InstallMatlabMcp" xml:space="preserve"><value>Установить MATLAB MCP</value></data>
-  <data name="InstallMatlabMcpOk" xml:space="preserve"><value>MATLAB MCP установлен. Тулбокс поставлен в MATLAB. Перезапусти OpenCode и нажми «Добавить» у карточки MATLAB.</value></data>
-  <data name="InstallMatlabMcpAlready" xml:space="preserve"><value>MATLAB MCP уже установлен.</value></data>
-  <data name="LabelMatlab" xml:space="preserve"><value>MATLAB</value></data>
-  <data name="LabelMatlabMcp" xml:space="preserve"><value>MATLAB MCP</value></data>
-  <data name="LabelMathcadMcp" xml:space="preserve"><value>Mathcad MCP</value></data>
-  <data name="InstallMathcadMcp" xml:space="preserve"><value>Установить Mathcad MCP</value></data>
-  <data name="InstallMathcadMcpOk" xml:space="preserve"><value>Mathcad MCP установлен. Когда Mathcad Prime сам открывается, нажми «Добавить» у карточки и перезапусти OpenCode.</value></data>
-  <data name="InstallMathcadMcpAlready" xml:space="preserve"><value>Mathcad MCP уже установлен.</value></data>
-  <data name="BusyInstallingMathcadMcp" xml:space="preserve"><value>Ставлю Mathcad MCP…</value></data>
-  <data name="NeedMatlabFirst" xml:space="preserve"><value>Сначала установи MATLAB. Пад сам дистрибутив не качает.</value></data>
-  <data name="BusyInstallingMatlabMcp" xml:space="preserve"><value>Ставлю MATLAB MCP… MATLAB на это время откроется.</value></data>
-  <data name="InstallMcpTitle" xml:space="preserve"><value>MCP для OpenCode</value></data>
-  <data name="StatusInstalled" xml:space="preserve"><value>есть</value></data>
-  <data name="StatusMissing" xml:space="preserve"><value>нет</value></data>
-  <data name="InstallNodeOk" xml:space="preserve"><value>Node.js установлен. Если статус не обновился — перезапусти XNGPad.</value></data>
-  <data name="InstallDockerOk" xml:space="preserve"><value>Запустился установщик Docker. Разреши запрос Windows и дождись кита.</value></data>
-  <data name="InstallOpenCodeOk" xml:space="preserve"><value>OpenCode установлен. Перезапусти OpenCode.</value></data>
-  <data name="BusyInstallingNode" xml:space="preserve"><value>Ставлю Node.js…</value></data>
-  <data name="BusyInstallingDocker" xml:space="preserve"><value>Ставлю Docker…</value></data>
-  <data name="BusyInstallingOpenCode" xml:space="preserve"><value>Ставлю OpenCode…</value></data>
-  <data name="BusyInstallingMcp" xml:space="preserve"><value>Пишу MCP в конфиг…</value></data>
-  <data name="NeedNodeFirst" xml:space="preserve"><value>Сначала установи Node.js.</value></data>
-  <data name="AddMcp" xml:space="preserve"><value>Добавить</value></data>
-  <data name="RemoveMcp" xml:space="preserve"><value>Убрать</value></data>
-  <data name="McpSearxng" xml:space="preserve"><value>SearXNG</value></data>
-  <data name="McpSequential" xml:space="preserve"><value>Sequential thinking</value></data>
-  <data name="McpMemory" xml:space="preserve"><value>Memory</value></data>
-  <data name="McpContext7" xml:space="preserve"><value>Context7</value></data>
-  <data name="McpFilesystem" xml:space="preserve"><value>Файлы (проекты)</value></data>
-  <data name="McpSearxngHint" xml:space="preserve"><value>Ищет в интернете через твой локальный SearXNG.</value></data>
-  <data name="McpSequentialHint" xml:space="preserve"><value>Дробит сложный вопрос на шаги и думает по порядку.</value></data>
-  <data name="McpMemoryHint" xml:space="preserve"><value>Запоминает факты и напоминает их в следующих чатах.</value></data>
-  <data name="McpContext7Hint" xml:space="preserve"><value>Подтягивает свежую документацию библиотек.</value></data>
-  <data name="McpFilesystemHint" xml:space="preserve"><value>Читает файлы в папке проектов на рабочем столе.</value></data>
-  <data name="McpGit" xml:space="preserve"><value>Git</value></data>
-  <data name="McpGitHint" xml:space="preserve"><value>Смотрит коммиты, ветки и diff в репозитории.</value></data>
-  <data name="McpFetch" xml:space="preserve"><value>Fetch</value></data>
-  <data name="McpFetchHint" xml:space="preserve"><value>Скачивает текст веб-страниц по ссылке.</value></data>
-  <data name="McpPlaywright" xml:space="preserve"><value>Playwright</value></data>
-  <data name="McpPlaywrightHint" xml:space="preserve"><value>Открывает браузер, кликает, читает страницы.</value></data>
-  <data name="McpPuppeteer" xml:space="preserve"><value>Puppeteer</value></data>
-  <data name="McpPuppeteerHint" xml:space="preserve"><value>Управляет Chrome: скриншоты и автоматизация.</value></data>
-  <data name="McpSqlite" xml:space="preserve"><value>SQLite</value></data>
-  <data name="McpSqliteHint" xml:space="preserve"><value>SQL-запросы к локальной базе в папке XNGPad.</value></data>
-  <data name="McpEverything" xml:space="preserve"><value>Everything</value></data>
-  <data name="McpEverythingHint" xml:space="preserve"><value>Тестовый MCP: проверка, что агент видит инструменты.</value></data>
-  <data name="McpGithub" xml:space="preserve"><value>GitHub</value></data>
-  <data name="McpGithubHint" xml:space="preserve"><value>Репозитории GitHub. Нужен токен GITHUB_PERSONAL_ACCESS_TOKEN.</value></data>
-  <data name="McpGitlab" xml:space="preserve"><value>GitLab</value></data>
-  <data name="McpGitlabHint" xml:space="preserve"><value>Репозитории GitLab. Нужен токен.</value></data>
-  <data name="McpPostgres" xml:space="preserve"><value>PostgreSQL</value></data>
-  <data name="McpPostgresHint" xml:space="preserve"><value>Запросы к PostgreSQL. Нужна строка подключения.</value></data>
-  <data name="McpRedis" xml:space="preserve"><value>Redis</value></data>
-  <data name="McpRedisHint" xml:space="preserve"><value>Ключи и значения Redis. Нужен адрес сервера.</value></data>
-  <data name="McpSlack" xml:space="preserve"><value>Slack</value></data>
-  <data name="McpSlackHint" xml:space="preserve"><value>Каналы и сообщения Slack. Нужен токен.</value></data>
-  <data name="McpGdrive" xml:space="preserve"><value>Google Drive</value></data>
-  <data name="McpGdriveHint" xml:space="preserve"><value>Файлы Google Drive. Нужен вход в Google.</value></data>
-  <data name="McpBrave" xml:space="preserve"><value>Brave Search</value></data>
-  <data name="McpBraveHint" xml:space="preserve"><value>Поиск Brave. Нужен API-ключ.</value></data>
-  <data name="McpMaps" xml:space="preserve"><value>Google Maps</value></data>
-  <data name="McpMapsHint" xml:space="preserve"><value>Карты и места. Нужен API-ключ Google.</value></data>
-  <data name="McpSentry" xml:space="preserve"><value>Sentry</value></data>
-  <data name="McpSentryHint" xml:space="preserve"><value>Ошибки из Sentry. Нужен токен.</value></data>
-  <data name="McpMarkitdown" xml:space="preserve"><value>MarkItDown</value></data>
-  <data name="McpMarkitdownHint" xml:space="preserve"><value>Превращает PDF, Office и HTML в Markdown.</value></data>
-  <data name="McpDdg" xml:space="preserve"><value>DuckDuckGo</value></data>
-  <data name="McpDdgHint" xml:space="preserve"><value>Поиск DuckDuckGo без ключа.</value></data>
-  <data name="McpYoutube" xml:space="preserve"><value>YouTube</value></data>
-  <data name="McpYoutubeHint" xml:space="preserve"><value>Субтитры и текст с YouTube.</value></data>
-  <data name="McpDockerMcp" xml:space="preserve"><value>Docker MCP</value></data>
-  <data name="McpDockerMcpHint" xml:space="preserve"><value>Списки контейнеров и образов Docker.</value></data>
-  <data name="McpArxiv" xml:space="preserve"><value>arXiv</value></data>
-  <data name="McpArxivHint" xml:space="preserve"><value>Ищет научные статьи на arXiv.</value></data>
-  <data name="McpDesktop" xml:space="preserve"><value>Desktop Commander</value></data>
-  <data name="McpDesktopHint" xml:space="preserve"><value>Файлы и команды на этом компьютере.</value></data>
-  <data name="McpK8s" xml:space="preserve"><value>Kubernetes</value></data>
-  <data name="McpK8sHint" xml:space="preserve"><value>Поды и сервисы кластера Kubernetes.</value></data>
-  <data name="McpWiki" xml:space="preserve"><value>Wikipedia</value></data>
-  <data name="McpWikiHint" xml:space="preserve"><value>Статьи Wikipedia.</value></data>
-  <data name="GuideGeneric" xml:space="preserve"><value>Нужен API-ключ этого сервиса.
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppTitle" xml:space="preserve">
+    <value>XNGPad</value>
+  </data>
+  <data name="LangRu" xml:space="preserve">
+    <value>RU</value>
+  </data>
+  <data name="LangEn" xml:space="preserve">
+    <value>EN</value>
+  </data>
+  <data name="Docker" xml:space="preserve">
+    <value>Docker</value>
+  </data>
+  <data name="Searxng" xml:space="preserve">
+    <value>SearXNG</value>
+  </data>
+  <data name="OpenCode" xml:space="preserve">
+    <value>OpenCode</value>
+  </data>
+  <data name="DockerMissing" xml:space="preserve">
+    <value>нет</value>
+  </data>
+  <data name="DockerInstalledNotRunning" xml:space="preserve">
+    <value>установлен, не запущен</value>
+  </data>
+  <data name="DockerOk" xml:space="preserve">
+    <value>ок</value>
+  </data>
+  <data name="SearxngOff" xml:space="preserve">
+    <value>выключен</value>
+  </data>
+  <data name="SearxngPulling" xml:space="preserve">
+    <value>качается</value>
+  </data>
+  <data name="SearxngStarting" xml:space="preserve">
+    <value>запускается</value>
+  </data>
+  <data name="SearxngRunning" xml:space="preserve">
+    <value>работает {0}</value>
+  </data>
+  <data name="OpenCodeConfigMissing" xml:space="preserve">
+    <value>конфиг не найден</value>
+  </data>
+  <data name="OpenCodeMcpMissing" xml:space="preserve">
+    <value>MCP не прописан</value>
+  </data>
+  <data name="OpenCodeConnected" xml:space="preserve">
+    <value>подключён</value>
+  </data>
+  <data name="OpenCodeInvalidJson" xml:space="preserve">
+    <value>конфиг повреждён</value>
+  </data>
+  <data name="DownloadDocker" xml:space="preserve">
+    <value>Скачать Docker</value>
+  </data>
+  <data name="DownloadDockerHint" xml:space="preserve">
+    <value>Установи Docker Desktop, затем нажми «Проверить снова».</value>
+  </data>
+  <data name="StartDocker" xml:space="preserve">
+    <value>Запустить Docker</value>
+  </data>
+  <data name="EnableSearxng" xml:space="preserve">
+    <value>Включить SearXNG</value>
+  </data>
+  <data name="DisableSearxng" xml:space="preserve">
+    <value>Выключить SearXNG</value>
+  </data>
+  <data name="ConnectOpenCode" xml:space="preserve">
+    <value>Подключить к OpenCode</value>
+  </data>
+  <data name="DisconnectOpenCode" xml:space="preserve">
+    <value>Отключить от OpenCode</value>
+  </data>
+  <data name="OpenSearxng" xml:space="preserve">
+    <value>Открыть SearXNG</value>
+  </data>
+  <data name="ShowLog" xml:space="preserve">
+    <value>Показать лог</value>
+  </data>
+  <data name="OpenOpenCodeFolder" xml:space="preserve">
+    <value>Открыть папку OpenCode</value>
+  </data>
+  <data name="LaunchOpenCode" xml:space="preserve">
+    <value>Запустить OpenCode</value>
+  </data>
+  <data name="OcStart" xml:space="preserve">
+    <value>Запуск</value>
+  </data>
+  <data name="OcRestart" xml:space="preserve">
+    <value>Рестарт</value>
+  </data>
+  <data name="OcQuit" xml:space="preserve">
+    <value>Стоп</value>
+  </data>
+  <data name="RestartOpenCode" xml:space="preserve">
+    <value>Перезапустить OpenCode</value>
+  </data>
+  <data name="QuitOpenCode" xml:space="preserve">
+    <value>Выключить OpenCode</value>
+  </data>
+  <data name="OpenCodeRestarted" xml:space="preserve">
+    <value>OpenCode перезапущен.</value>
+  </data>
+  <data name="OpenCodeStarted" xml:space="preserve">
+    <value>OpenCode запущен.</value>
+  </data>
+  <data name="OpenCodeMcpsDisabled" xml:space="preserve">
+    <value>Отключил MCP, чтобы OpenCode запустился:</value>
+  </data>
+  <data name="OpenCodeStopped" xml:space="preserve">
+    <value>OpenCode выключен.</value>
+  </data>
+  <data name="OpenCodeNotRunning" xml:space="preserve">
+    <value>OpenCode не запущен.</value>
+  </data>
+  <data name="OpenCodeMissingLaunch" xml:space="preserve">
+    <value>OpenCode не найден. Поставь его в «Установка».</value>
+  </data>
+  <data name="Install" xml:space="preserve">
+    <value>Установка</value>
+  </data>
+  <data name="InstallHint" xml:space="preserve">
+    <value>Здесь ставятся Node, Docker, OpenCode и MCP. Docker покажет запрос Windows.</value>
+  </data>
+  <data name="InstallNode" xml:space="preserve">
+    <value>Установить Node.js</value>
+  </data>
+  <data name="InstallDockerApp" xml:space="preserve">
+    <value>Установить Docker</value>
+  </data>
+  <data name="InstallOpenCode" xml:space="preserve">
+    <value>Установить OpenCode</value>
+  </data>
+  <data name="InstallMatlabMcp" xml:space="preserve">
+    <value>Установить MATLAB MCP</value>
+  </data>
+  <data name="InstallMatlabMcpOk" xml:space="preserve">
+    <value>MATLAB MCP установлен. Тулбокс поставлен в MATLAB. Перезапусти OpenCode и нажми «Добавить» у карточки MATLAB.</value>
+  </data>
+  <data name="InstallMatlabMcpAlready" xml:space="preserve">
+    <value>MATLAB MCP уже установлен.</value>
+  </data>
+  <data name="LabelMatlab" xml:space="preserve">
+    <value>MATLAB</value>
+  </data>
+  <data name="LabelMatlabMcp" xml:space="preserve">
+    <value>MATLAB MCP</value>
+  </data>
+  <data name="LabelMathcadMcp" xml:space="preserve">
+    <value>Mathcad MCP</value>
+  </data>
+  <data name="InstallMathcadMcp" xml:space="preserve">
+    <value>Установить Mathcad MCP</value>
+  </data>
+  <data name="InstallMathcadMcpOk" xml:space="preserve">
+    <value>Mathcad MCP установлен. Когда Mathcad Prime сам открывается, нажми «Добавить» у карточки и перезапусти OpenCode.</value>
+  </data>
+  <data name="InstallMathcadMcpAlready" xml:space="preserve">
+    <value>Mathcad MCP уже установлен.</value>
+  </data>
+  <data name="BusyInstallingMathcadMcp" xml:space="preserve">
+    <value>Ставлю Mathcad MCP…</value>
+  </data>
+  <data name="NeedMatlabFirst" xml:space="preserve">
+    <value>Сначала установи MATLAB. Пад сам дистрибутив не качает.</value>
+  </data>
+  <data name="BusyInstallingMatlabMcp" xml:space="preserve">
+    <value>Ставлю MATLAB MCP… MATLAB на это время откроется.</value>
+  </data>
+  <data name="InstallMcpTitle" xml:space="preserve">
+    <value>MCP для OpenCode</value>
+  </data>
+  <data name="StatusInstalled" xml:space="preserve">
+    <value>есть</value>
+  </data>
+  <data name="StatusMissing" xml:space="preserve">
+    <value>нет</value>
+  </data>
+  <data name="InstallNodeOk" xml:space="preserve">
+    <value>Node.js установлен. Если статус не обновился — перезапусти XNGPad.</value>
+  </data>
+  <data name="InstallDockerOk" xml:space="preserve">
+    <value>Запустился установщик Docker. Разреши запрос Windows и дождись кита.</value>
+  </data>
+  <data name="InstallOpenCodeOk" xml:space="preserve">
+    <value>OpenCode установлен. Перезапусти OpenCode.</value>
+  </data>
+  <data name="BusyInstallingNode" xml:space="preserve">
+    <value>Ставлю Node.js…</value>
+  </data>
+  <data name="BusyInstallingDocker" xml:space="preserve">
+    <value>Ставлю Docker…</value>
+  </data>
+  <data name="BusyInstallingOpenCode" xml:space="preserve">
+    <value>Ставлю OpenCode…</value>
+  </data>
+  <data name="BusyInstallingMcp" xml:space="preserve">
+    <value>Пишу MCP в конфиг…</value>
+  </data>
+  <data name="NeedNodeFirst" xml:space="preserve">
+    <value>Сначала установи Node.js.</value>
+  </data>
+  <data name="AddMcp" xml:space="preserve">
+    <value>Добавить</value>
+  </data>
+  <data name="RemoveMcp" xml:space="preserve">
+    <value>Убрать</value>
+  </data>
+  <data name="McpSearxng" xml:space="preserve">
+    <value>SearXNG</value>
+  </data>
+  <data name="McpSequential" xml:space="preserve">
+    <value>Sequential thinking</value>
+  </data>
+  <data name="McpMemory" xml:space="preserve">
+    <value>Memory</value>
+  </data>
+  <data name="McpContext7" xml:space="preserve">
+    <value>Context7</value>
+  </data>
+  <data name="McpFilesystem" xml:space="preserve">
+    <value>Файлы (проекты)</value>
+  </data>
+  <data name="McpSearxngHint" xml:space="preserve">
+    <value>Ищет в интернете через твой локальный SearXNG.</value>
+  </data>
+  <data name="McpSequentialHint" xml:space="preserve">
+    <value>Дробит сложный вопрос на шаги и думает по порядку.</value>
+  </data>
+  <data name="McpMemoryHint" xml:space="preserve">
+    <value>Запоминает факты и напоминает их в следующих чатах.</value>
+  </data>
+  <data name="McpContext7Hint" xml:space="preserve">
+    <value>Подтягивает свежую документацию библиотек.</value>
+  </data>
+  <data name="McpFilesystemHint" xml:space="preserve">
+    <value>Читает файлы в папке проектов на рабочем столе.</value>
+  </data>
+  <data name="McpGit" xml:space="preserve">
+    <value>Git</value>
+  </data>
+  <data name="McpGitHint" xml:space="preserve">
+    <value>Смотрит коммиты, ветки и diff в репозитории.</value>
+  </data>
+  <data name="McpFetch" xml:space="preserve">
+    <value>Fetch</value>
+  </data>
+  <data name="McpFetchHint" xml:space="preserve">
+    <value>Скачивает текст веб-страниц по ссылке.</value>
+  </data>
+  <data name="McpPlaywright" xml:space="preserve">
+    <value>Playwright</value>
+  </data>
+  <data name="McpPlaywrightHint" xml:space="preserve">
+    <value>Открывает браузер, кликает, читает страницы.</value>
+  </data>
+  <data name="McpPuppeteer" xml:space="preserve">
+    <value>Puppeteer</value>
+  </data>
+  <data name="McpPuppeteerHint" xml:space="preserve">
+    <value>Управляет Chrome: скриншоты и автоматизация.</value>
+  </data>
+  <data name="McpSqlite" xml:space="preserve">
+    <value>SQLite</value>
+  </data>
+  <data name="McpSqliteHint" xml:space="preserve">
+    <value>SQL-запросы к локальной базе в папке XNGPad.</value>
+  </data>
+  <data name="McpEverything" xml:space="preserve">
+    <value>Everything</value>
+  </data>
+  <data name="McpEverythingHint" xml:space="preserve">
+    <value>Тестовый MCP: проверка, что агент видит инструменты.</value>
+  </data>
+  <data name="McpGithub" xml:space="preserve">
+    <value>GitHub</value>
+  </data>
+  <data name="McpGithubHint" xml:space="preserve">
+    <value>Репозитории GitHub. Нужен токен GITHUB_PERSONAL_ACCESS_TOKEN.</value>
+  </data>
+  <data name="McpGitlab" xml:space="preserve">
+    <value>GitLab</value>
+  </data>
+  <data name="McpGitlabHint" xml:space="preserve">
+    <value>Репозитории GitLab. Нужен токен.</value>
+  </data>
+  <data name="McpPostgres" xml:space="preserve">
+    <value>PostgreSQL</value>
+  </data>
+  <data name="McpPostgresHint" xml:space="preserve">
+    <value>Запросы к PostgreSQL. Нужна строка подключения.</value>
+  </data>
+  <data name="McpRedis" xml:space="preserve">
+    <value>Redis</value>
+  </data>
+  <data name="McpRedisHint" xml:space="preserve">
+    <value>Ключи и значения Redis. Нужен адрес сервера.</value>
+  </data>
+  <data name="McpSlack" xml:space="preserve">
+    <value>Slack</value>
+  </data>
+  <data name="McpSlackHint" xml:space="preserve">
+    <value>Каналы и сообщения Slack. Нужен токен.</value>
+  </data>
+  <data name="McpGdrive" xml:space="preserve">
+    <value>Google Drive</value>
+  </data>
+  <data name="McpGdriveHint" xml:space="preserve">
+    <value>Файлы Google Drive. Нужен вход в Google.</value>
+  </data>
+  <data name="McpBrave" xml:space="preserve">
+    <value>Brave Search</value>
+  </data>
+  <data name="McpBraveHint" xml:space="preserve">
+    <value>Поиск Brave. Нужен API-ключ.</value>
+  </data>
+  <data name="McpMaps" xml:space="preserve">
+    <value>Google Maps</value>
+  </data>
+  <data name="McpMapsHint" xml:space="preserve">
+    <value>Карты и места. Нужен API-ключ Google.</value>
+  </data>
+  <data name="McpSentry" xml:space="preserve">
+    <value>Sentry</value>
+  </data>
+  <data name="McpSentryHint" xml:space="preserve">
+    <value>Ошибки из Sentry. Нужен токен.</value>
+  </data>
+  <data name="McpMarkitdown" xml:space="preserve">
+    <value>MarkItDown</value>
+  </data>
+  <data name="McpMarkitdownHint" xml:space="preserve">
+    <value>Превращает PDF, Office и HTML в Markdown.</value>
+  </data>
+  <data name="McpDdg" xml:space="preserve">
+    <value>DuckDuckGo</value>
+  </data>
+  <data name="McpDdgHint" xml:space="preserve">
+    <value>Поиск DuckDuckGo без ключа.</value>
+  </data>
+  <data name="McpYoutube" xml:space="preserve">
+    <value>YouTube</value>
+  </data>
+  <data name="McpYoutubeHint" xml:space="preserve">
+    <value>Субтитры и текст с YouTube.</value>
+  </data>
+  <data name="McpDockerMcp" xml:space="preserve">
+    <value>Docker MCP</value>
+  </data>
+  <data name="McpDockerMcpHint" xml:space="preserve">
+    <value>Списки контейнеров и образов Docker.</value>
+  </data>
+  <data name="McpArxiv" xml:space="preserve">
+    <value>arXiv</value>
+  </data>
+  <data name="McpArxivHint" xml:space="preserve">
+    <value>Ищет научные статьи на arXiv.</value>
+  </data>
+  <data name="McpDesktop" xml:space="preserve">
+    <value>Desktop Commander</value>
+  </data>
+  <data name="McpDesktopHint" xml:space="preserve">
+    <value>Файлы и команды на этом компьютере.</value>
+  </data>
+  <data name="McpK8s" xml:space="preserve">
+    <value>Kubernetes</value>
+  </data>
+  <data name="McpK8sHint" xml:space="preserve">
+    <value>Поды и сервисы кластера Kubernetes.</value>
+  </data>
+  <data name="McpWiki" xml:space="preserve">
+    <value>Wikipedia</value>
+  </data>
+  <data name="McpWikiHint" xml:space="preserve">
+    <value>Статьи Wikipedia.</value>
+  </data>
+  <data name="GuideGeneric" xml:space="preserve">
+    <value>Нужен API-ключ этого сервиса.
 
 1. Нажми «Открыть сайт» — откроется кабинет, где выдают ключ.
 2. Войди в аккаунт и создай API key / token / integration.
@@ -138,37 +397,97 @@
 5. Я запишу его в environment в opencode.json.
 6. Перезапусти OpenCode.
 
-Ключ — секрет. Не коммить конфиг в git.</value></data>
-  <data name="McpFirecrawlHint" xml:space="preserve"><value>Скрапит и ищет по сайтам. Нужен API-ключ Firecrawl.</value></data>
-  <data name="McpExaHint" xml:space="preserve"><value>Поиск Exa. Пад ходит на mcp.exa.ai и сам подставляет objective из запроса.</value></data>
-  <data name="McpTavilyHint" xml:space="preserve"><value>Поиск Tavily. Нужен TAVILY_API_KEY.</value></data>
-  <data name="McpNotionHint" xml:space="preserve"><value>Страницы Notion. Нужен NOTION_TOKEN (integration).</value></data>
-  <data name="McpChromeHint" xml:space="preserve"><value>Управляет Chrome через DevTools: вкладки, DOM, сеть.</value></data>
-  <data name="McpMongoHint" xml:space="preserve"><value>Запросы к MongoDB.</value></data>
-  <data name="McpFigmaHint" xml:space="preserve"><value>Макеты Figma. Нужен FIGMA_API_KEY.</value></data>
-  <data name="McpHfHint" xml:space="preserve"><value>Модели и датасеты Hugging Face. Нужен HF_TOKEN.</value></data>
-  <data name="McpNeonHint" xml:space="preserve"><value>Postgres в Neon. Нужен NEON_API_KEY.</value></data>
-  <data name="McpSupabaseHint" xml:space="preserve"><value>Проекты Supabase. Нужен SUPABASE_ACCESS_TOKEN.</value></data>
-  <data name="McpBrowserbaseHint" xml:space="preserve"><value>Облачный браузер Browserbase. Нужен API-ключ.</value></data>
-  <data name="McpJinaHint" xml:space="preserve"><value>Читает URL и эмбеддинги Jina. Нужен JINA_API_KEY.</value></data>
-  <data name="McpMermaidHint" xml:space="preserve"><value>Рисует диаграммы Mermaid. Пад сам ставит сервер и браузер, без сломанного npx.</value></data>
-  <data name="McpHnHint" xml:space="preserve"><value>Лента и комментарии Hacker News.</value></data>
-  <data name="McpQdrantHint" xml:space="preserve"><value>Векторный поиск Qdrant.</value></data>
-  <data name="McpEsHint" xml:space="preserve"><value>Поиск Elasticsearch.</value></data>
-  <data name="McpTimeHint" xml:space="preserve"><value>Текущее время и часовые пояса.</value></data>
-  <data name="McpDetails" xml:space="preserve"><value>Подробнее</value></data>
-  <data name="McpSearch" xml:space="preserve"><value>Поиск MCP</value></data>
-  <data name="McpAdded" xml:space="preserve"><value>Добавленные</value></data>
-  <data name="McpAvailable" xml:space="preserve"><value>Доступные</value></data>
-  <data name="McpHidden" xml:space="preserve"><value>Неинтересные</value></data>
-  <data name="McpHide" xml:space="preserve"><value>Скрыть</value></data>
-  <data name="McpRestore" xml:space="preserve"><value>Вернуть</value></data>
-  <data name="McpOpenTokenSite" xml:space="preserve"><value>Открыть сайт</value></data>
-  <data name="McpToken" xml:space="preserve"><value>Токен</value></data>
-  <data name="TokenSave" xml:space="preserve"><value>Записать</value></data>
-  <data name="TokenHint" xml:space="preserve"><value>Вставь токен или ключ сюда. Я сам пропишу его в конфиг OpenCode.</value></data>
-  <data name="TokenSaved" xml:space="preserve"><value>Токен записан. Перезапусти OpenCode.</value></data>
-  <data name="GuideGithub" xml:space="preserve"><value>Нужен GitHub Personal Access Token.
+Ключ — секрет. Не коммить конфиг в git.</value>
+  </data>
+  <data name="McpFirecrawlHint" xml:space="preserve">
+    <value>Скрапит и ищет по сайтам. Нужен API-ключ Firecrawl.</value>
+  </data>
+  <data name="McpExaHint" xml:space="preserve">
+    <value>Поиск Exa. Пад ходит на mcp.exa.ai и сам подставляет objective из запроса.</value>
+  </data>
+  <data name="McpTavilyHint" xml:space="preserve">
+    <value>Поиск Tavily. Нужен TAVILY_API_KEY.</value>
+  </data>
+  <data name="McpNotionHint" xml:space="preserve">
+    <value>Страницы Notion. Нужен NOTION_TOKEN (integration).</value>
+  </data>
+  <data name="McpChromeHint" xml:space="preserve">
+    <value>Управляет Chrome через DevTools: вкладки, DOM, сеть.</value>
+  </data>
+  <data name="McpMongoHint" xml:space="preserve">
+    <value>Запросы к MongoDB.</value>
+  </data>
+  <data name="McpFigmaHint" xml:space="preserve">
+    <value>Макеты Figma. Нужен FIGMA_API_KEY.</value>
+  </data>
+  <data name="McpHfHint" xml:space="preserve">
+    <value>Модели и датасеты Hugging Face. Нужен HF_TOKEN.</value>
+  </data>
+  <data name="McpNeonHint" xml:space="preserve">
+    <value>Postgres в Neon. Нужен NEON_API_KEY.</value>
+  </data>
+  <data name="McpSupabaseHint" xml:space="preserve">
+    <value>Проекты Supabase. Нужен SUPABASE_ACCESS_TOKEN.</value>
+  </data>
+  <data name="McpBrowserbaseHint" xml:space="preserve">
+    <value>Облачный браузер Browserbase. Нужен API-ключ.</value>
+  </data>
+  <data name="McpJinaHint" xml:space="preserve">
+    <value>Читает URL и эмбеддинги Jina. Нужен JINA_API_KEY.</value>
+  </data>
+  <data name="McpMermaidHint" xml:space="preserve">
+    <value>Рисует диаграммы Mermaid. Пад сам ставит сервер и браузер, без сломанного npx.</value>
+  </data>
+  <data name="McpHnHint" xml:space="preserve">
+    <value>Лента и комментарии Hacker News.</value>
+  </data>
+  <data name="McpQdrantHint" xml:space="preserve">
+    <value>Векторный поиск Qdrant.</value>
+  </data>
+  <data name="McpEsHint" xml:space="preserve">
+    <value>Поиск Elasticsearch.</value>
+  </data>
+  <data name="McpTimeHint" xml:space="preserve">
+    <value>Текущее время и часовые пояса.</value>
+  </data>
+  <data name="McpDetails" xml:space="preserve">
+    <value>Подробнее</value>
+  </data>
+  <data name="McpSearch" xml:space="preserve">
+    <value>Поиск MCP</value>
+  </data>
+  <data name="McpAdded" xml:space="preserve">
+    <value>Добавленные</value>
+  </data>
+  <data name="McpAvailable" xml:space="preserve">
+    <value>Доступные</value>
+  </data>
+  <data name="McpHidden" xml:space="preserve">
+    <value>Неинтересные</value>
+  </data>
+  <data name="McpHide" xml:space="preserve">
+    <value>Скрыть</value>
+  </data>
+  <data name="McpRestore" xml:space="preserve">
+    <value>Вернуть</value>
+  </data>
+  <data name="McpOpenTokenSite" xml:space="preserve">
+    <value>Открыть сайт</value>
+  </data>
+  <data name="McpToken" xml:space="preserve">
+    <value>Токен</value>
+  </data>
+  <data name="TokenSave" xml:space="preserve">
+    <value>Записать</value>
+  </data>
+  <data name="TokenHint" xml:space="preserve">
+    <value>Вставь токен или ключ сюда. Я сам пропишу его в конфиг OpenCode.</value>
+  </data>
+  <data name="TokenSaved" xml:space="preserve">
+    <value>Токен записан. Перезапусти OpenCode.</value>
+  </data>
+  <data name="GuideGithub" xml:space="preserve">
+    <value>Нужен GitHub Personal Access Token.
 
 1. Открой github.com и войди в аккаунт.
 2. Нажми аватар справа сверху → Settings.
@@ -181,8 +500,10 @@
 9. В opencode.json у mcp.github.environment добавь:
    GITHUB_PERSONAL_ACCESS_TOKEN = этот токен
 
-Не публикуй токен и не коммить его в git.</value></data>
-  <data name="GuideGitlab" xml:space="preserve"><value>Нужен GitLab Personal Access Token.
+Не публикуй токен и не коммить его в git.</value>
+  </data>
+  <data name="GuideGitlab" xml:space="preserve">
+    <value>Нужен GitLab Personal Access Token.
 
 1. Открой gitlab.com (или свой GitLab) и войди.
 2. Аватар → Preferences (или Edit profile).
@@ -194,8 +515,10 @@
    GITLAB_PERSONAL_ACCESS_TOKEN = токен
    Если не gitlab.com, добавь GITLAB_API_URL = https://твой-gitlab/api/v4
 
-Не свети токен в чатах и репозиториях.</value></data>
-  <data name="GuideSlack" xml:space="preserve"><value>Нужен Slack Bot Token.
+Не свети токен в чатах и репозиториях.</value>
+  </data>
+  <data name="GuideSlack" xml:space="preserve">
+    <value>Нужен Slack Bot Token.
 
 1. Открой https://api.slack.com/apps
 2. Create New App → From scratch.
@@ -207,8 +530,10 @@
 8. В opencode.json у mcp.slack.environment:
    SLACK_BOT_TOKEN = xoxb-...
 
-Токен даёт доступ к workspace — храни его как пароль.</value></data>
-  <data name="GuideBrave" xml:space="preserve"><value>Нужен Brave Search API key.
+Токен даёт доступ к workspace — храни его как пароль.</value>
+  </data>
+  <data name="GuideBrave" xml:space="preserve">
+    <value>Нужен Brave Search API key.
 
 1. Открой https://brave.com/search/api/
 2. Get started / Subscribe. Зарегистрируйся.
@@ -217,8 +542,10 @@
 5. В opencode.json у mcp.brave-search.environment:
    BRAVE_API_KEY = ключ
 
-Бесплатный лимит маленький. Без ключа этот MCP не заработает.</value></data>
-  <data name="GuideMaps" xml:space="preserve"><value>Нужен Google Maps API key.
+Бесплатный лимит маленький. Без ключа этот MCP не заработает.</value>
+  </data>
+  <data name="GuideMaps" xml:space="preserve">
+    <value>Нужен Google Maps API key.
 
 1. Открой https://console.cloud.google.com/
 2. Создай проект (или выбери свой).
@@ -228,8 +555,10 @@
 6. В opencode.json у mcp.google-maps.environment:
    GOOGLE_MAPS_API_KEY = ключ
 
-Ключ связан с биллингом Google Cloud. Поставь лимиты.</value></data>
-  <data name="GuideGdrive" xml:space="preserve"><value>Нужен доступ Google Drive (OAuth).
+Ключ связан с биллингом Google Cloud. Поставь лимиты.</value>
+  </data>
+  <data name="GuideGdrive" xml:space="preserve">
+    <value>Нужен доступ Google Drive (OAuth).
 
 1. https://console.cloud.google.com/ — проект.
 2. APIs &amp; Services → Library → включи Google Drive API.
@@ -238,8 +567,10 @@
 5. OAuth consent screen: External, добавь свой gmail в Test users.
 6. В документации MCP gdrive указано, куда положить credentials.json (часто папка сервера или env GOOGLE_APPLICATION_CREDENTIALS = путь к json).
 
-Первый запуск откроет браузер Google — войди тем аккаунтом, чей Drive нужен.</value></data>
-  <data name="GuideSentry" xml:space="preserve"><value>Нужен Sentry Auth Token.
+Первый запуск откроет браузер Google — войди тем аккаунтом, чей Drive нужен.</value>
+  </data>
+  <data name="GuideSentry" xml:space="preserve">
+    <value>Нужен Sentry Auth Token.
 
 1. Войди на https://sentry.io
 2. Аватар → User settings → Auth Tokens
@@ -251,8 +582,10 @@
    SENTRY_AUTH_TOKEN = токен
    Иногда нужен SENTRY_ORG = слаг организации (из URL sentry.io/organizations/ЭТОТ-СЛАГ/).
 
-Токен видит ошибки проектов — не публикуй его.</value></data>
-  <data name="GuidePostgres" xml:space="preserve"><value>Нужна строка подключения PostgreSQL, не «токен сайта».
+Токен видит ошибки проектов — не публикуй его.</value>
+  </data>
+  <data name="GuidePostgres" xml:space="preserve">
+    <value>Нужна строка подключения PostgreSQL, не «токен сайта».
 
 Формат:
 postgresql://USER:PASSWORD@HOST:5432/DATABASE
@@ -263,8 +596,10 @@ postgresql://USER:PASSWORD@HOST:5432/DATABASE
 
 Куда вписать: аргумент команды MCP postgres (в opencode.json, command) или переменная окружения, как в README этого MCP.
 
-Пароль в строке — секрет. Не коммить opencode.json с паролем в git.</value></data>
-  <data name="GuideRedis" xml:space="preserve"><value>Нужен адрес Redis, не GitHub-токен.
+Пароль в строке — секрет. Не коммить opencode.json с паролем в git.</value>
+  </data>
+  <data name="GuideRedis" xml:space="preserve">
+    <value>Нужен адрес Redis, не GitHub-токен.
 
 Обычно:
 redis://127.0.0.1:6379
@@ -277,109 +612,313 @@ redis://:PASSWORD@HOST:6379
 
 Пропиши URL в command или environment MCP redis в opencode.json, как написано в GitHub этого сервера.
 
-Пароль в URL — секрет.</value></data>
-  <data name="ErrorInstallFailed" xml:space="preserve"><value>Не удалось установить. Нажми ещё раз или поставь вручную.</value></data>
-  <data name="CheckAgain" xml:space="preserve"><value>Проверить снова</value></data>
-  <data name="Settings" xml:space="preserve"><value>Настройки</value></data>
-  <data name="SettingsTitle" xml:space="preserve"><value>Настройки</value></data>
-  <data name="SettingsPort" xml:space="preserve"><value>Порт</value></data>
-  <data name="SettingsContainerName" xml:space="preserve"><value>Имя контейнера</value></data>
-  <data name="SettingsSearxngUrl" xml:space="preserve"><value>Адрес SearXNG</value></data>
-  <data name="SettingsOpenCodePath" xml:space="preserve"><value>Файл OpenCode</value></data>
-  <data name="SettingsLanguage" xml:space="preserve"><value>Язык</value></data>
-  <data name="SettingsSave" xml:space="preserve"><value>Сохранить</value></data>
-  <data name="SettingsCancel" xml:space="preserve"><value>Отмена</value></data>
-  <data name="SettingsBack" xml:space="preserve"><value>Назад</value></data>
-  <data name="SettingsLanguageOs" xml:space="preserve"><value>Как в системе</value></data>
-  <data name="SettingsLanguageRu" xml:space="preserve"><value>Русский</value></data>
-  <data name="SettingsLanguageEn" xml:space="preserve"><value>English</value></data>
-  <data name="SettingsPathPlaceholder" xml:space="preserve"><value>автоматически</value></data>
-  <data name="ErrorDockerNotInstalled" xml:space="preserve"><value>Docker не установлен. Нажми «Скачать Docker».</value></data>
-  <data name="ErrorWsl" xml:space="preserve"><value>Открой Docker Desktop, дождись зелёной иконки кита, потом «Проверить снова».</value></data>
-  <data name="ErrorDockerStarting" xml:space="preserve"><value>Docker Desktop открыт, движок ещё стартует. Дождись «Engine running» внизу окна Docker, потом «Проверить снова».</value></data>
-  <data name="ErrorPortBusy" xml:space="preserve"><value>Порт {0} занят. Смени порт в настройках или выключи другую программу.</value></data>
-  <data name="ErrorJson403" xml:space="preserve"><value>SearXNG запретил API. Нажми «Включить SearXNG» ещё раз (я включу json).</value></data>
-  <data name="ErrorNodeMissing" xml:space="preserve"><value>Для связи с OpenCode нужен Node.js.</value></data>
-  <data name="DownloadNode" xml:space="preserve"><value>Скачать Node.js</value></data>
-  <data name="ErrorOpenCodeUnavailable" xml:space="preserve"><value>Не удалось открыть конфиг OpenCode. Путь: {0}</value></data>
-  <data name="ErrorBrokenJson" xml:space="preserve"><value>Файл OpenCode повреждён. Я его не менял. Бэкап: {0}</value></data>
-  <data name="ErrorDaemon" xml:space="preserve"><value>Docker установлен, но не отвечает. Нажми «Запустить Docker».</value></data>
-  <data name="ErrorHealth" xml:space="preserve"><value>SearXNG не отвечает. Подожди минуту или нажми «Показать лог».</value></data>
-  <data name="ErrorSettingsYmlWait" xml:space="preserve"><value>SearXNG ещё не создал настройки. Подожди и нажми «Включить SearXNG» снова.</value></data>
-  <data name="ConfirmRecreate" xml:space="preserve"><value>Контейнер «{0}» занят другим образом. Удалить и создать заново?</value></data>
-  <data name="Yes" xml:space="preserve"><value>Да</value></data>
-  <data name="No" xml:space="preserve"><value>Нет</value></data>
-  <data name="BusyPulling" xml:space="preserve"><value>Качается образ SearXNG…</value></data>
-  <data name="BusyStartingDocker" xml:space="preserve"><value>Запускаю Docker Desktop…</value></data>
-  <data name="BusyStartingSearxng" xml:space="preserve"><value>Запускаю SearXNG…</value></data>
-  <data name="BusyEnablingJson" xml:space="preserve"><value>Включаю JSON API…</value></data>
-  <data name="BusyConnecting" xml:space="preserve"><value>Подключаю к OpenCode…</value></data>
-  <data name="BusyStopping" xml:space="preserve"><value>Выключаю SearXNG…</value></data>
-  <data name="BusyRefreshing" xml:space="preserve"><value>Проверяю…</value></data>
-  <data name="LogTitle" xml:space="preserve"><value>Лог SearXNG</value></data>
-  <data name="Close" xml:space="preserve"><value>Закрыть</value></data>
-  <data name="StatusChecking" xml:space="preserve"><value>проверка…</value></data>
-  <data name="RestartOpenCodeHint" xml:space="preserve"><value>{0} записан. Перезапусти OpenCode, чтобы он его увидел.</value></data>
-  <data name="RestartOpenCodeRemoved" xml:space="preserve"><value>{0} убран. Перезапусти OpenCode.</value></data>
-  <data name="ConnectedOk" xml:space="preserve"><value>OpenCode подключён. Перезапусти OpenCode, в чате напиши: use searxng</value></data>
-  <data name="DisconnectedOk" xml:space="preserve"><value>OpenCode отключён от SearXNG.</value></data>
-  <data name="SearxngStopped" xml:space="preserve"><value>SearXNG выключен.</value></data>
-  <data name="DockerStarted" xml:space="preserve"><value>Docker запущен.</value></data>
-  <data name="SearxngReady" xml:space="preserve"><value>SearXNG готов: {0}</value></data>
-  <data name="ErrorDockerCommand" xml:space="preserve"><value>Docker не смог выполнить действие. Нажми «Проверить снова».</value></data>
-  <data name="ErrorPull" xml:space="preserve"><value>Не удалось скачать образ SearXNG. Проверь интернет и нажми «Включить SearXNG» снова.</value></data>
-  <data name="ErrorDockerTimeout" xml:space="preserve"><value>Docker слишком долго отвечает. Открой Docker Desktop, дождись зелёного кита, потом «Проверить снова».</value></data>
-  <data name="ErrorDockerDisk" xml:space="preserve"><value>На диске мало места для образа. Освободи место и нажми «Включить SearXNG» снова.</value></data>
-  <data name="ErrorGeneric" xml:space="preserve"><value>Что-то пошло не так. Нажми «Проверить снова».</value></data>
-  <data name="ErrorMcpNoPackage" xml:space="preserve"><value>{0}: пакета нет. С npm его сняли, ставить нечего.</value></data>
-  <data name="LogAppTitle" xml:space="preserve"><value>Журнал XNGPad</value></data>
-  <data name="LogDockerTitle" xml:space="preserve"><value>Лог контейнера</value></data>
-  <data name="RestartPcAfterDocker" xml:space="preserve"><value>Перезапусти ПК после установки Docker, затем нажми «Проверить снова».</value></data>
-  <data name="DockerNotInPath" xml:space="preserve"><value>Docker установлен, но программа его не видит. Перезапусти ПК.</value></data>
-  <data name="LogEmpty" xml:space="preserve"><value>Лога пока нет.</value></data>
-  <data name="ErrorNoContainer" xml:space="preserve"><value>Контейнер SearXNG ещё не создан. Нажми «Включить SearXNG».</value></data>
-  <data name="SettingsSaved" xml:space="preserve"><value>Настройки сохранены.</value></data>
-  <data name="EnableSearxngFirst" xml:space="preserve"><value>Сначала включи SearXNG.</value></data>
-  <data name="DockerStartFailed" xml:space="preserve"><value>Docker Desktop не запустился. Открой его сам, дождись зелёного кита, потом «Проверить снова».</value></data>
-  <data name="BusyLoadingMcps" xml:space="preserve"><value>Загружаю каталог MCP…</value></data>
-  <data name="FilterAll" xml:space="preserve"><value>Все</value></data>
-  <data name="FilterKey" xml:space="preserve"><value>Нужен ключ</value></data>
-  <data name="FilterNoKey" xml:space="preserve"><value>Без ключа</value></data>
-  <data name="FilterNpm" xml:space="preserve"><value>npx</value></data>
-  <data name="FilterRemote" xml:space="preserve"><value>Удалённые</value></data>
-  <data name="FilterEmpty" xml:space="preserve"><value>Ничего не подходит.</value></data>
-  <data name="McpTelegramHint" xml:space="preserve"><value>Читает и пишет чаты Telegram с твоего аккаунта. Нужны API ID и API Hash.</value></data>
-  <data name="McpKompasHint" xml:space="preserve"><value>Чертежи и 3D-детали в установленном КОМПАС-3D.</value></data>
-  <data name="McpUfpHint" xml:space="preserve"><value>Котировки 3D-печати, ЧПУ и наклеек. Локальный прокси чинит схему, которую OpenCode иначе отвергает.</value></data>
-  <data name="McpExcelHint" xml:space="preserve"><value>Читает и правит книги Excel на этом ПК.</value></data>
-  <data name="McpWordHint" xml:space="preserve"><value>Читает и собирает документы Word на этом ПК.</value></data>
-  <data name="McpPptHint" xml:space="preserve"><value>Собирает и правит презентации PowerPoint на этом ПК.</value></data>
-  <data name="TokenHintTelegramId" xml:space="preserve"><value>API ID (число) с my.telegram.org/apps</value></data>
-  <data name="TokenHintTelegramHash" xml:space="preserve"><value>API Hash (строка) с той же страницы</value></data>
-  <data name="ErrorPythonMissing" xml:space="preserve"><value>Нужен Python 3.11+. Поставь его или включи winget, затем снова нажми «Добавить».</value></data>
-  <data name="ErrorKompasDownload" xml:space="preserve"><value>Не скачался kompas-mcp. Проверь интернет и нажми «Добавить» снова.</value></data>
-  <data name="ErrorKompasInvite" xml:space="preserve"><value>Инвайт kompasmcp.ru не принят. Нажми «Токен» и вставь код или сам config.json.</value></data>
-  <data name="TokenHintKompas" xml:space="preserve"><value>Инвайт с kompasmcp.ru (например invite-…) или весь config.json</value></data>
-  <data name="TokenHintEsUrl" xml:space="preserve"><value>Адрес кластера Elasticsearch, например https://localhost:9200</value></data>
-  <data name="TokenHintEsKey" xml:space="preserve"><value>API-ключ Elasticsearch</value></data>
-  <data name="KompasFolderTitle" xml:space="preserve"><value>Папка КОМПАС-3D (где лежит Bin\kStudy.exe)</value></data>
-  <data name="KompasFolderInvalid" xml:space="preserve"><value>В этой папке нет kStudy.exe. Выбери каталог КОМПАС-3D или его Bin.</value></data>
-  <data name="QueueTitle" xml:space="preserve"><value>Очередь загрузок</value></data>
-  <data name="QueueQueued" xml:space="preserve"><value>В очереди</value></data>
-  <data name="QueueRunning" xml:space="preserve"><value>Загрузка…</value></data>
-  <data name="QueueDone" xml:space="preserve"><value>Готово</value></data>
-  <data name="QueueError" xml:space="preserve"><value>Ошибка</value></data>
-  <data name="McpUsed" xml:space="preserve"><value>Использованные</value></data>
-  <data name="McpForget" xml:space="preserve"><value>Удалить</value></data>
-  <data name="McpUsedEmpty" xml:space="preserve"><value>Пока пусто. Сюда сами попадают MCP, которые ты добавлял.</value></data>
-  <data name="ReissueKeys" xml:space="preserve"><value>Ключи</value></data>
-  <data name="KeysTitle" xml:space="preserve"><value>Перевыпустить ключи</value></data>
-  <data name="KeysHint" xml:space="preserve"><value>Ключи из opencode.json и сайты, где их перевыпустить. Вставь новый и нажми «Записать». В чат не копируй.</value></data>
-  <data name="KeysOpenAll" xml:space="preserve"><value>Открыть все сайты</value></data>
-  <data name="KeysEmpty" xml:space="preserve"><value>Ключей в конфиге нет.</value></data>
-  <data name="KeysSaved" xml:space="preserve"><value>Ключ записан. Перезапусти OpenCode.</value></data>
-  <data name="TelegramPublicKeyRejected" xml:space="preserve"><value>api_id 17349 — общий ключ Telegram Desktop. Коды на него не приходят. Создай своё приложение на my.telegram.org/apps.</value></data>
-  <data name="GuideTelegram" xml:space="preserve"><value>Telegram MCP (по шагам)
+Пароль в URL — секрет.</value>
+  </data>
+  <data name="ErrorInstallFailed" xml:space="preserve">
+    <value>Не удалось установить. Нажми ещё раз или поставь вручную.</value>
+  </data>
+  <data name="CheckAgain" xml:space="preserve">
+    <value>Проверить снова</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Настройки</value>
+  </data>
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>Настройки</value>
+  </data>
+  <data name="SettingsPort" xml:space="preserve">
+    <value>Порт</value>
+  </data>
+  <data name="SettingsContainerName" xml:space="preserve">
+    <value>Имя контейнера</value>
+  </data>
+  <data name="SettingsSearxngUrl" xml:space="preserve">
+    <value>Адрес SearXNG</value>
+  </data>
+  <data name="SettingsOpenCodePath" xml:space="preserve">
+    <value>Файл OpenCode</value>
+  </data>
+  <data name="SettingsLanguage" xml:space="preserve">
+    <value>Язык</value>
+  </data>
+  <data name="SettingsSave" xml:space="preserve">
+    <value>Сохранить</value>
+  </data>
+  <data name="SettingsCancel" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="SettingsBack" xml:space="preserve">
+    <value>Назад</value>
+  </data>
+  <data name="SettingsLanguageOs" xml:space="preserve">
+    <value>Как в системе</value>
+  </data>
+  <data name="SettingsLanguageRu" xml:space="preserve">
+    <value>Русский</value>
+  </data>
+  <data name="SettingsLanguageEn" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="SettingsPathPlaceholder" xml:space="preserve">
+    <value>автоматически</value>
+  </data>
+  <data name="ErrorDockerNotInstalled" xml:space="preserve">
+    <value>Docker не установлен. Нажми «Скачать Docker».</value>
+  </data>
+  <data name="ErrorWsl" xml:space="preserve">
+    <value>Открой Docker Desktop, дождись зелёной иконки кита, потом «Проверить снова».</value>
+  </data>
+  <data name="ErrorDockerStarting" xml:space="preserve">
+    <value>Docker Desktop открыт, движок ещё стартует. Дождись «Engine running» внизу окна Docker, потом «Проверить снова».</value>
+  </data>
+  <data name="ErrorPortBusy" xml:space="preserve">
+    <value>Порт {0} занят. Смени порт в настройках или выключи другую программу.</value>
+  </data>
+  <data name="ErrorJson403" xml:space="preserve">
+    <value>SearXNG запретил API. Нажми «Включить SearXNG» ещё раз (я включу json).</value>
+  </data>
+  <data name="ErrorNodeMissing" xml:space="preserve">
+    <value>Для связи с OpenCode нужен Node.js.</value>
+  </data>
+  <data name="DownloadNode" xml:space="preserve">
+    <value>Скачать Node.js</value>
+  </data>
+  <data name="ErrorOpenCodeUnavailable" xml:space="preserve">
+    <value>Не удалось открыть конфиг OpenCode. Путь: {0}</value>
+  </data>
+  <data name="ErrorBrokenJson" xml:space="preserve">
+    <value>Файл OpenCode повреждён. Я его не менял. Бэкап: {0}</value>
+  </data>
+  <data name="ErrorDaemon" xml:space="preserve">
+    <value>Docker установлен, но не отвечает. Нажми «Запустить Docker».</value>
+  </data>
+  <data name="ErrorHealth" xml:space="preserve">
+    <value>SearXNG не отвечает. Подожди минуту или нажми «Показать лог».</value>
+  </data>
+  <data name="ErrorSettingsYmlWait" xml:space="preserve">
+    <value>SearXNG ещё не создал настройки. Подожди и нажми «Включить SearXNG» снова.</value>
+  </data>
+  <data name="ConfirmRecreate" xml:space="preserve">
+    <value>Контейнер «{0}» занят другим образом. Удалить и создать заново?</value>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Да</value>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>Нет</value>
+  </data>
+  <data name="BusyPulling" xml:space="preserve">
+    <value>Качается образ SearXNG…</value>
+  </data>
+  <data name="BusyStartingDocker" xml:space="preserve">
+    <value>Запускаю Docker Desktop…</value>
+  </data>
+  <data name="BusyStartingSearxng" xml:space="preserve">
+    <value>Запускаю SearXNG…</value>
+  </data>
+  <data name="BusyEnablingJson" xml:space="preserve">
+    <value>Включаю JSON API…</value>
+  </data>
+  <data name="BusyConnecting" xml:space="preserve">
+    <value>Подключаю к OpenCode…</value>
+  </data>
+  <data name="BusyStopping" xml:space="preserve">
+    <value>Выключаю SearXNG…</value>
+  </data>
+  <data name="BusyRefreshing" xml:space="preserve">
+    <value>Проверяю…</value>
+  </data>
+  <data name="LogTitle" xml:space="preserve">
+    <value>Лог SearXNG</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Закрыть</value>
+  </data>
+  <data name="StatusChecking" xml:space="preserve">
+    <value>проверка…</value>
+  </data>
+  <data name="RestartOpenCodeHint" xml:space="preserve">
+    <value>{0} записан. Перезапусти OpenCode, чтобы он его увидел.</value>
+  </data>
+  <data name="RestartOpenCodeRemoved" xml:space="preserve">
+    <value>{0} убран. Перезапусти OpenCode.</value>
+  </data>
+  <data name="ConnectedOk" xml:space="preserve">
+    <value>OpenCode подключён. Перезапусти OpenCode, в чате напиши: use searxng</value>
+  </data>
+  <data name="DisconnectedOk" xml:space="preserve">
+    <value>OpenCode отключён от SearXNG.</value>
+  </data>
+  <data name="SearxngStopped" xml:space="preserve">
+    <value>SearXNG выключен.</value>
+  </data>
+  <data name="DockerStarted" xml:space="preserve">
+    <value>Docker запущен.</value>
+  </data>
+  <data name="SearxngReady" xml:space="preserve">
+    <value>SearXNG готов: {0}</value>
+  </data>
+  <data name="ErrorDockerCommand" xml:space="preserve">
+    <value>Docker не смог выполнить действие. Нажми «Проверить снова».</value>
+  </data>
+  <data name="ErrorPull" xml:space="preserve">
+    <value>Не удалось скачать образ SearXNG. Проверь интернет и нажми «Включить SearXNG» снова.</value>
+  </data>
+  <data name="ErrorDockerTimeout" xml:space="preserve">
+    <value>Docker слишком долго отвечает. Открой Docker Desktop, дождись зелёного кита, потом «Проверить снова».</value>
+  </data>
+  <data name="ErrorDockerDisk" xml:space="preserve">
+    <value>На диске мало места для образа. Освободи место и нажми «Включить SearXNG» снова.</value>
+  </data>
+  <data name="ErrorGeneric" xml:space="preserve">
+    <value>Что-то пошло не так. Нажми «Проверить снова».</value>
+  </data>
+  <data name="ErrorMcpNoPackage" xml:space="preserve">
+    <value>{0}: пакета нет. С npm его сняли, ставить нечего.</value>
+  </data>
+  <data name="LogAppTitle" xml:space="preserve">
+    <value>Журнал XNGPad</value>
+  </data>
+  <data name="LogDockerTitle" xml:space="preserve">
+    <value>Лог контейнера</value>
+  </data>
+  <data name="RestartPcAfterDocker" xml:space="preserve">
+    <value>Перезапусти ПК после установки Docker, затем нажми «Проверить снова».</value>
+  </data>
+  <data name="DockerNotInPath" xml:space="preserve">
+    <value>Docker установлен, но программа его не видит. Перезапусти ПК.</value>
+  </data>
+  <data name="LogEmpty" xml:space="preserve">
+    <value>Лога пока нет.</value>
+  </data>
+  <data name="ErrorNoContainer" xml:space="preserve">
+    <value>Контейнер SearXNG ещё не создан. Нажми «Включить SearXNG».</value>
+  </data>
+  <data name="SettingsSaved" xml:space="preserve">
+    <value>Настройки сохранены.</value>
+  </data>
+  <data name="EnableSearxngFirst" xml:space="preserve">
+    <value>Сначала включи SearXNG.</value>
+  </data>
+  <data name="DockerStartFailed" xml:space="preserve">
+    <value>Docker Desktop не запустился. Открой его сам, дождись зелёного кита, потом «Проверить снова».</value>
+  </data>
+  <data name="BusyLoadingMcps" xml:space="preserve">
+    <value>Загружаю каталог MCP…</value>
+  </data>
+  <data name="FilterAll" xml:space="preserve">
+    <value>Все</value>
+  </data>
+  <data name="FilterKey" xml:space="preserve">
+    <value>Нужен ключ</value>
+  </data>
+  <data name="FilterNoKey" xml:space="preserve">
+    <value>Без ключа</value>
+  </data>
+  <data name="FilterNpm" xml:space="preserve">
+    <value>npx</value>
+  </data>
+  <data name="FilterRemote" xml:space="preserve">
+    <value>Удалённые</value>
+  </data>
+  <data name="FilterEmpty" xml:space="preserve">
+    <value>Ничего не подходит.</value>
+  </data>
+  <data name="McpTelegramHint" xml:space="preserve">
+    <value>Читает и пишет чаты Telegram с твоего аккаунта. Нужны API ID и API Hash.</value>
+  </data>
+  <data name="McpKompasHint" xml:space="preserve">
+    <value>Чертежи и 3D-детали в установленном КОМПАС-3D.</value>
+  </data>
+  <data name="McpUfpHint" xml:space="preserve">
+    <value>Котировки 3D-печати, ЧПУ и наклеек. Локальный прокси чинит схему, которую OpenCode иначе отвергает.</value>
+  </data>
+  <data name="McpExcelHint" xml:space="preserve">
+    <value>Читает и правит книги Excel на этом ПК.</value>
+  </data>
+  <data name="McpWordHint" xml:space="preserve">
+    <value>Читает и собирает документы Word на этом ПК.</value>
+  </data>
+  <data name="McpPptHint" xml:space="preserve">
+    <value>Собирает и правит презентации PowerPoint на этом ПК.</value>
+  </data>
+  <data name="TokenHintTelegramId" xml:space="preserve">
+    <value>API ID (число) с my.telegram.org/apps</value>
+  </data>
+  <data name="TokenHintTelegramHash" xml:space="preserve">
+    <value>API Hash (строка) с той же страницы</value>
+  </data>
+  <data name="ErrorPythonMissing" xml:space="preserve">
+    <value>Нужен Python 3.11+. Поставь его или включи winget, затем снова нажми «Добавить».</value>
+  </data>
+  <data name="ErrorKompasDownload" xml:space="preserve">
+    <value>Не скачался kompas-mcp. Проверь интернет и нажми «Добавить» снова.</value>
+  </data>
+  <data name="ErrorKompasInvite" xml:space="preserve">
+    <value>Инвайт kompasmcp.ru не принят. Нажми «Токен» и вставь код или сам config.json.</value>
+  </data>
+  <data name="TokenHintKompas" xml:space="preserve">
+    <value>Инвайт с kompasmcp.ru (например invite-…) или весь config.json</value>
+  </data>
+  <data name="TokenHintEsUrl" xml:space="preserve">
+    <value>Адрес кластера Elasticsearch, например https://localhost:9200</value>
+  </data>
+  <data name="TokenHintEsKey" xml:space="preserve">
+    <value>API-ключ Elasticsearch</value>
+  </data>
+  <data name="KompasFolderTitle" xml:space="preserve">
+    <value>Папка КОМПАС-3D (где лежит Bin\kStudy.exe)</value>
+  </data>
+  <data name="KompasFolderInvalid" xml:space="preserve">
+    <value>В этой папке нет kStudy.exe. Выбери каталог КОМПАС-3D или его Bin.</value>
+  </data>
+  <data name="QueueTitle" xml:space="preserve">
+    <value>Очередь загрузок</value>
+  </data>
+  <data name="QueueQueued" xml:space="preserve">
+    <value>В очереди</value>
+  </data>
+  <data name="QueueRunning" xml:space="preserve">
+    <value>Загрузка…</value>
+  </data>
+  <data name="QueueDone" xml:space="preserve">
+    <value>Готово</value>
+  </data>
+  <data name="QueueError" xml:space="preserve">
+    <value>Ошибка</value>
+  </data>
+  <data name="McpUsed" xml:space="preserve">
+    <value>Использованные</value>
+  </data>
+  <data name="McpForget" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="McpUsedEmpty" xml:space="preserve">
+    <value>Пока пусто. Сюда сами попадают MCP, которые ты добавлял.</value>
+  </data>
+  <data name="ReissueKeys" xml:space="preserve">
+    <value>Ключи</value>
+  </data>
+  <data name="KeysTitle" xml:space="preserve">
+    <value>Перевыпустить ключи</value>
+  </data>
+  <data name="KeysHint" xml:space="preserve">
+    <value>Ключи из opencode.json и сайты, где их перевыпустить. Вставь новый и нажми «Записать». В чат не копируй.</value>
+  </data>
+  <data name="KeysOpenAll" xml:space="preserve">
+    <value>Открыть все сайты</value>
+  </data>
+  <data name="KeysEmpty" xml:space="preserve">
+    <value>Ключей в конфиге нет.</value>
+  </data>
+  <data name="KeysSaved" xml:space="preserve">
+    <value>Ключ записан. Перезапусти OpenCode.</value>
+  </data>
+  <data name="TelegramPublicKeyRejected" xml:space="preserve">
+    <value>api_id 17349 — общий ключ Telegram Desktop. Коды на него не приходят. Создай своё приложение на my.telegram.org/apps.</value>
+  </data>
+  <data name="GuideTelegram" xml:space="preserve">
+    <value>Telegram MCP (по шагам)
 
 Это твой аккаунт, не бот. Сообщения уходят от твоего имени. В чат ключи не копируй.
 
@@ -392,8 +931,10 @@ redis://:PASSWORD@HOST:6379
 7. Перезапусти OpenCode. Окно входа должно быть одно. Несколько вкладок mcp-telegram ломают выдачу кода.
 8. Код приходит в приложение Telegram, служебный чат «Telegram». Это не SMS. Ошибка SEND_CODE_UNAVAILABLE значит, что SMS Telegram запретил. Тогда нажми «Войти по QR, без кода». На телефоне: Настройки, Устройства, Подключить устройство.
 9. После успеха вкладку можно закрыть, даже если мелькнуло not_found. Сессия лежит в %USERPROFILE%\.telegram-agent.
-10. В чате OpenCode: «покажи непрочитанные в Telegram», «найди чат …», «напиши в …». Удаление чатов и передачу канала не проси, пока сам не уверен.</value></data>
-  <data name="GuideKompas" xml:space="preserve"><value>КОМПАС-3D MCP (по шагам)
+10. В чате OpenCode: «покажи непрочитанные в Telegram», «найди чат …», «напиши в …». Удаление чатов и передачу канала не проси, пока сам не уверен.</value>
+  </data>
+  <data name="GuideKompas" xml:space="preserve">
+    <value>КОМПАС-3D MCP (по шагам)
 
 Нужен установленный КОМПАС-3D на этом ПК.
 
@@ -404,8 +945,10 @@ redis://:PASSWORD@HOST:6379
 5. Перезапусти OpenCode.
 6. В чате: «создай деталь 20×20×10 мм» или «нарисуй прямоугольник 100×50».
 
-Если инвайт на сайте сменился — нажми «Токен» и вставь новый код или сам JSON.</value></data>
-  <data name="GuideOffice" xml:space="preserve"><value>Microsoft Office MCP (по шагам)
+Если инвайт на сайте сменился — нажми «Токен» и вставь новый код или сам JSON.</value>
+  </data>
+  <data name="GuideOffice" xml:space="preserve">
+    <value>Microsoft Office MCP (по шагам)
 
 Нужны установленные Word, Excel или PowerPoint и Python 3.11+.
 
@@ -416,8 +959,10 @@ redis://:PASSWORD@HOST:6379
 5. Перезапусти OpenCode.
 6. В чате: «открой таблицу … и суммируй столбец B» или «собери docx из этого текста».
 
-Не ставь пакет excelmcp с PyPI — нужен именно mcp-office. MarkItDown в каталоге нет: пакет сняли с npm.</value></data>
-  <data name="GuideElasticsearch" xml:space="preserve"><value>Elasticsearch MCP (по шагам)
+Не ставь пакет excelmcp с PyPI — нужен именно mcp-office. MarkItDown в каталоге нет: пакет сняли с npm.</value>
+  </data>
+  <data name="GuideElasticsearch" xml:space="preserve">
+    <value>Elasticsearch MCP (по шагам)
 
 Без своего кластера сервер сразу закрывается, и OpenCode пишет Connection closed. Поэтому без адреса я его не оставляю в конфиге.
 
@@ -425,19 +970,43 @@ redis://:PASSWORD@HOST:6379
 2. Нажми «Добавить» и вставь оба значения.
 3. Я выключу служебный лог в stdout: иначе OpenCode не понимает ответ.
 4. Перезапусти OpenCode.
-5. В чате: «покажи индексы Elasticsearch».</value></data>
-  <data name="McpMatlabHint" xml:space="preserve"><value>Запускает установленный MATLAB и выполняет код. Нужен MATLAB на этом ПК.</value></data>
-  <data name="MatlabFolderTitle" xml:space="preserve"><value>Папка MATLAB (где лежит bin\matlab.exe)</value></data>
-  <data name="MatlabFolderInvalid" xml:space="preserve"><value>В этой папке нет bin\matlab.exe. Выбери каталог установки MATLAB, не Bin.</value></data>
-  <data name="ErrorMatlabDownload" xml:space="preserve"><value>Не удалось скачать MATLAB MCP.</value></data>
-  <data name="ErrorMatlabMissing" xml:space="preserve"><value>MATLAB не найден. Нужен каталог с bin\matlab.exe.</value></data>
-  <data name="ErrorMatlabMcpSetup" xml:space="preserve"><value>Не удалось поставить тулбокс MATLAB MCP. Если MATLAB не стартует, установщик тоже не закончится.</value></data>
-  <data name="ErrorMathcadDownload" xml:space="preserve"><value>Не удалось скачать или поставить Mathcad MCP.</value></data>
-  <data name="ErrorMermaidInstall" xml:space="preserve"><value>Не удалось поставить Mermaid MCP. Браузер для отрисовки схем не скачался.</value></data>
-  <data name="BusyInstallingMermaid" xml:space="preserve"><value>Ставлю Mermaid MCP и браузер для схем…</value></data>
-  <data name="InstallMermaidOk" xml:space="preserve"><value>Mermaid MCP установлен. Перезапусти OpenCode.</value></data>
-  <data name="McpMathcadHint" xml:space="preserve"><value>Открывает листы Mathcad Prime, считает и читает результаты. Нужен установленный Prime.</value></data>
-  <data name="GuideMathcad" xml:space="preserve"><value>Mathcad MCP (по шагам)
+5. В чате: «покажи индексы Elasticsearch».</value>
+  </data>
+  <data name="McpMatlabHint" xml:space="preserve">
+    <value>Запускает установленный MATLAB и выполняет код. Нужен MATLAB на этом ПК.</value>
+  </data>
+  <data name="MatlabFolderTitle" xml:space="preserve">
+    <value>Папка MATLAB (где лежит bin\matlab.exe)</value>
+  </data>
+  <data name="MatlabFolderInvalid" xml:space="preserve">
+    <value>В этой папке нет bin\matlab.exe. Выбери каталог установки MATLAB, не Bin.</value>
+  </data>
+  <data name="ErrorMatlabDownload" xml:space="preserve">
+    <value>Не удалось скачать MATLAB MCP.</value>
+  </data>
+  <data name="ErrorMatlabMissing" xml:space="preserve">
+    <value>MATLAB не найден. Нужен каталог с bin\matlab.exe.</value>
+  </data>
+  <data name="ErrorMatlabMcpSetup" xml:space="preserve">
+    <value>Не удалось поставить тулбокс MATLAB MCP. Если MATLAB не стартует, установщик тоже не закончится.</value>
+  </data>
+  <data name="ErrorMathcadDownload" xml:space="preserve">
+    <value>Не удалось скачать или поставить Mathcad MCP.</value>
+  </data>
+  <data name="ErrorMermaidInstall" xml:space="preserve">
+    <value>Не удалось поставить Mermaid MCP. Браузер для отрисовки схем не скачался.</value>
+  </data>
+  <data name="BusyInstallingMermaid" xml:space="preserve">
+    <value>Ставлю Mermaid MCP и браузер для схем…</value>
+  </data>
+  <data name="InstallMermaidOk" xml:space="preserve">
+    <value>Mermaid MCP установлен. Перезапусти OpenCode.</value>
+  </data>
+  <data name="McpMathcadHint" xml:space="preserve">
+    <value>Открывает листы Mathcad Prime, считает и читает результаты. Нужен установленный Prime.</value>
+  </data>
+  <data name="GuideMathcad" xml:space="preserve">
+    <value>Mathcad MCP (по шагам)
 
 Нужен уже установленный Mathcad Prime 12. Пад сам Mathcad не ставит и лицензию не обходит. Если Prime не стартует, расчёты не пойдут.
 
@@ -445,8 +1014,10 @@ redis://:PASSWORD@HOST:6379
 2. Когда Prime сам открывается, перезапусти OpenCode.
 3. В чате: «открой лист C:\...\file.mcdx», «поставь вход F = 10 кН», «пересчитай и скажи результат».
 
-Обычная переменная не видна, пока в листе её не пометить как Input или Output. Сервер также умеет собрать лист из короткого текста.</value></data>
-  <data name="GuideMatlab" xml:space="preserve"><value>MATLAB MCP (по шагам)
+Обычная переменная не видна, пока в листе её не пометить как Input или Output. Сервер также умеет собрать лист из короткого текста.</value>
+  </data>
+  <data name="GuideMatlab" xml:space="preserve">
+    <value>MATLAB MCP (по шагам)
 
 Нужен уже установленный MATLAB R2021a или новее. Пад сам MATLAB не ставит.
 
@@ -455,13 +1026,331 @@ redis://:PASSWORD@HOST:6379
 3. Перезапусти OpenCode.
 4. В чате: «посчитай в MATLAB собственные числа матрицы» или «запусти скрипт …».
 
-Сервер сам откроет MATLAB. Если MATLAB не стартует, MCP тоже не заработает.</value></data>
-  <data name="GuideUfp" xml:space="preserve"><value>UFP MCP (по шагам)
+Сервер сам откроет MATLAB. Если MATLAB не стартует, MCP тоже не заработает.</value>
+  </data>
+  <data name="GuideUfp" xml:space="preserve">
+    <value>UFP MCP (по шагам)
 
 Сервер удалённый. Его схема с кортежами OpenCode отвергает, поэтому я пускаю его через локальный прокси и переписываю items в prefixItems.
 
 1. Нажми «Добавить». Ключ не нужен.
 2. Перезапусти OpenCode.
 3. Если видишь fetch failed или Request timed out — это сеть до agenticfabricationnetwork.ai, не схема. Повтори позже.
-4. В чате можно просить котировку 3D-печати, ЧПУ или наклеек, если есть файл детали.</value></data>
+4. В чате можно просить котировку 3D-печати, ЧПУ или наклеек, если есть файл детали.</value>
+  </data>
+  <data name="DeepSeekName" xml:space="preserve">
+    <value>DeepSeek (OwnApi)</value>
+  </data>
+  <data name="DeepSeekRunning" xml:space="preserve">
+    <value>работает 127.0.0.1:{0}</value>
+  </data>
+  <data name="DeepSeekStoppedStatus" xml:space="preserve">
+    <value>остановлен</value>
+  </data>
+  <data name="DeepSeekNotInstalled" xml:space="preserve">
+    <value>не установлен</value>
+  </data>
+  <data name="DeepSeekStart" xml:space="preserve">
+    <value>Запустить DeepSeek</value>
+  </data>
+  <data name="DeepSeekStop" xml:space="preserve">
+    <value>Остановить DeepSeek</value>
+  </data>
+  <data name="InstallDeepSeek" xml:space="preserve">
+    <value>Установить DeepSeek</value>
+  </data>
+  <data name="InstallDeepSeekOk" xml:space="preserve">
+    <value>DeepSeek-мост готов. Провайдер deepseek-free подключён к OpenCode.</value>
+  </data>
+  <data name="DeepSeekStarted" xml:space="preserve">
+    <value>DeepSeek-мост запущен.</value>
+  </data>
+  <data name="DeepSeekStopped" xml:space="preserve">
+    <value>DeepSeek-мост остановлен.</value>
+  </data>
+  <data name="LoginDeepSeek" xml:space="preserve">
+    <value>Войти в DeepSeek</value>
+  </data>
+  <data name="BusyInstallingDeepSeek" xml:space="preserve">
+    <value>Настраиваю DeepSeek-мост…</value>
+  </data>
+  <data name="BusyOwnApiCopy" xml:space="preserve">
+    <value>Копирую файлы DeepSeek-моста…</value>
+  </data>
+  <data name="BusyOwnApiPython" xml:space="preserve">
+    <value>Ставлю Python 3.12 для DeepSeek…</value>
+  </data>
+  <data name="BusyOwnApiVenv" xml:space="preserve">
+    <value>Создаю окружение Python…</value>
+  </data>
+  <data name="BusyOwnApiDeps" xml:space="preserve">
+    <value>Ставлю зависимости DeepSeek-моста…</value>
+  </data>
+  <data name="BusyOwnApiBrowser" xml:space="preserve">
+    <value>Скачиваю браузер для DeepSeek…</value>
+  </data>
+  <data name="BusyOwnApiLogin" xml:space="preserve">
+    <value>Жду вход в DeepSeek в браузере…</value>
+  </data>
+  <data name="BusyStartingDeepSeek" xml:space="preserve">
+    <value>Запускаю DeepSeek-мост…</value>
+  </data>
+  <data name="BusyPreparingOpenCode" xml:space="preserve">
+    <value>Запускаю зависимости OpenCode…</value>
+  </data>
+  <data name="ErrorOwnApiSourceMissing" xml:space="preserve">
+    <value>Не найдена папка исходников DeepSeek-моста. Укажи OwnApiSourceDir в settings.json.</value>
+  </data>
+  <data name="ErrorOwnApiVenv" xml:space="preserve">
+    <value>Не удалось создать окружение Python для DeepSeek.</value>
+  </data>
+  <data name="ErrorOwnApiDeps" xml:space="preserve">
+    <value>Не удалось поставить зависимости DeepSeek-моста.</value>
+  </data>
+  <data name="ErrorOwnApiBrowser" xml:space="preserve">
+    <value>Не удалось скачать браузер для DeepSeek.</value>
+  </data>
+  <data name="ErrorOwnApiStart" xml:space="preserve">
+    <value>DeepSeek-мост не запустился. Смотри лог %AppData%\XNGPad\logs\ownapi.log.</value>
+  </data>
+  <data name="ErrorEgressStart" xml:space="preserve">
+    <value>Прокси-выход не запустился. Смотри лог %AppData%\XNGPad\logs\egress.log.</value>
+  </data>
+  <data name="BusyEgressPython" xml:space="preserve">
+    <value>Установка Python 3.12 для выхода:</value>
+  </data>
+  <data name="SettingsSectionEgress" xml:space="preserve">
+    <value>Выход и лимиты</value>
+  </data>
+  <data name="SettingsEgressEnabled" xml:space="preserve">
+    <value>Ротация выхода через локальный прокси</value>
+  </data>
+  <data name="SettingsEgressHint" xml:space="preserve">
+    <value>OpenCode, OwnApi и MCP идут через 127.0.0.1. Остальная система работает через обычное подключение. Бесплатные выходы: WARP, Tor, списки прокси, мобильный телефон.</value>
+  </data>
+  <data name="SettingsEgressPort" xml:space="preserve">
+    <value>Порт локального прокси</value>
+  </data>
+  <data name="SettingsEgressProxies" xml:space="preserve">
+    <value>Выходы, по одному в строке (socks5://user:pass@host:port или host:port)</value>
+  </data>
+  <data name="SettingsEgressProxyListUrls" xml:space="preserve">
+    <value>URL списков прокси, по одному в строке (автообновление)</value>
+  </data>
+  <data name="SettingsEgressTorSocks" xml:space="preserve">
+    <value>Tor SOCKS5 host:port (необязательно)</value>
+  </data>
+  <data name="SettingsEgressWarpSocks" xml:space="preserve">
+    <value>WARP SOCKS5 host:port (режим прокси, необязательно)</value>
+  </data>
+  <data name="SettingsEgressWarpCommand" xml:space="preserve">
+    <value>Команда переподключения WARP (необязательно)</value>
+  </data>
+  <data name="SettingsEgressAutoRotate" xml:space="preserve">
+    <value>Менять выход при лимите провайдера</value>
+  </data>
+  <data name="SettingsEgressAutoContinue" xml:space="preserve">
+    <value>Автоматически продолжать сессию OpenCode</value>
+  </data>
+  <data name="EgressRotate" xml:space="preserve">
+    <value>Сменить IP</value>
+  </data>
+  <data name="EgressRefresh" xml:space="preserve">
+    <value>Обновить список</value>
+  </data>
+  <data name="EgressStatusTitle" xml:space="preserve">
+    <value>Состояние выхода</value>
+  </data>
+  <data name="EgressDisabled" xml:space="preserve">
+    <value>Ротация выхода выключена</value>
+  </data>
+  <data name="EgressNotRunning" xml:space="preserve">
+    <value>Прокси-выход не запущен</value>
+  </data>
+  <data name="EgressRunning" xml:space="preserve">
+    <value>Выход: {0} → {1}, выходов: {2}, смен: {3}</value>
+  </data>
+  <data name="EgressNoEvents" xml:space="preserve">
+    <value>Смен выхода ещё не было</value>
+  </data>
+  <data name="EgressRefreshed" xml:space="preserve">
+    <value>Список прокси обновлён</value>
+  </data>
+  <data name="BusyEgressRotate" xml:space="preserve">
+    <value>Смена IP выхода...</value>
+  </data>
+  <data name="BusyEgressStart" xml:space="preserve">
+    <value>Запуск прокси-выхода...</value>
+  </data>
+  <data name="ErrorEgressPort" xml:space="preserve">
+    <value>Неверный порт локального прокси</value>
+  </data>
+  <data name="ErrorOwnApiPort" xml:space="preserve">
+    <value>Порт DeepSeek-моста должен быть 1-65535.</value>
+  </data>
+  <data name="ErrorProxyUrl" xml:space="preserve">
+    <value>Неверный адрес прокси. Формат: http://хост:порт или socks5://хост:порт.</value>
+  </data>
+  <data name="ErrorPythonInstall" xml:space="preserve">
+    <value>Не удалось установить Python 3.12.</value>
+  </data>
+  <data name="ErrorAutoStart" xml:space="preserve">
+    <value>Не удалось изменить автозапуск Windows.</value>
+  </data>
+  <data name="LabelPython" xml:space="preserve">
+    <value>Python 3.12 (OwnApi)</value>
+  </data>
+  <data name="SettingsProxySection" xml:space="preserve">
+    <value>Прокси</value>
+  </data>
+  <data name="SettingsProxyEnabled" xml:space="preserve">
+    <value>Использовать прокси</value>
+  </data>
+  <data name="SettingsProxyUrl" xml:space="preserve">
+    <value>Адрес прокси (http:// или socks5://)</value>
+  </data>
+  <data name="SettingsProxyUsername" xml:space="preserve">
+    <value>Логин</value>
+  </data>
+  <data name="SettingsProxyPassword" xml:space="preserve">
+    <value>Пароль</value>
+  </data>
+  <data name="SettingsProxyBypass" xml:space="preserve">
+    <value>Исключения (через запятую)</value>
+  </data>
+  <data name="SettingsOwnApiPort" xml:space="preserve">
+    <value>Порт DeepSeek-моста</value>
+  </data>
+  <data name="SettingsAutoStart" xml:space="preserve">
+    <value>Скрытый автозапуск при входе в Windows</value>
+  </data>
+  <data name="AutoStartTaskDeepSeek" xml:space="preserve">
+    <value>DeepSeek-мост</value>
+  </data>
+  <data name="AutoStartTaskSearxng" xml:space="preserve">
+    <value>Docker + SearXNG</value>
+  </data>
+  <data name="AutoStartTaskOpenCode" xml:space="preserve">
+    <value>OpenCode с зависимостями</value>
+  </data>
+  <data name="AutoStartOnShort" xml:space="preserve">
+    <value>вкл</value>
+  </data>
+  <data name="AutoStartOffShort" xml:space="preserve">
+    <value>выкл</value>
+  </data>
+  <data name="AutoStartOn" xml:space="preserve">
+    <value>Автозапуск включён.</value>
+  </data>
+  <data name="AutoStartOff" xml:space="preserve">
+    <value>Автозапуск выключен.</value>
+  </data>
+  <data name="AppTagline" xml:space="preserve">
+    <value>Центр управления</value>
+  </data>
+  <data name="NavSectionMain" xml:space="preserve">
+    <value>РАБОЧЕЕ ПРОСТРАНСТВО</value>
+  </data>
+  <data name="NavDashboard" xml:space="preserve">
+    <value>Обзор</value>
+  </data>
+  <data name="NavCatalog" xml:space="preserve">
+    <value>Каталог MCP</value>
+  </data>
+  <data name="NavLogs" xml:space="preserve">
+    <value>Журнал</value>
+  </data>
+  <data name="DashboardSubtitle" xml:space="preserve">
+    <value>Состояние сервисов и быстрые действия</value>
+  </data>
+  <data name="SettingsSubtitle" xml:space="preserve">
+    <value>Пути, прокси, порты и скрытый автозапуск</value>
+  </data>
+  <data name="SectionServices" xml:space="preserve">
+    <value>Сервисы</value>
+  </data>
+  <data name="SettingsSectionSearxng" xml:space="preserve">
+    <value>SearXNG</value>
+  </data>
+  <data name="SettingsSectionOpenCode" xml:space="preserve">
+    <value>OpenCode</value>
+  </data>
+  <data name="SettingsSectionInterface" xml:space="preserve">
+    <value>Интерфейс</value>
+  </data>
+  <data name="SettingsSectionDeepSeek" xml:space="preserve">
+    <value>DeepSeek-мост</value>
+  </data>
+  <data name="SettingsAutoStartHint" xml:space="preserve">
+    <value>Задачи запускаются скрыто от текущего пользователя при входе в Windows.</value>
+  </data>
+  <data name="InstallComponentsTitle" xml:space="preserve">
+    <value>Компоненты</value>
+  </data>
+  <data name="SearchPlaceholder" xml:space="preserve">
+    <value>Поиск MCP-серверов…</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>Обновить</value>
+  </data>
+  <data name="SettingsEgressPhoneEnabled" xml:space="preserve">
+    <value>Выход через телефон (USB-модем, мобильный IP)</value>
+  </data>
+  <data name="SettingsEgressPhoneHint" xml:space="preserve">
+    <value>Телефон подключается по USB как RNDIS-модем. Смена выхода переключает airplane-режим через ADB, IP оператора меняется. Трафик выхода привязан к адресу телефона, системный маршрут не настраивается.</value>
+  </data>
+  <data name="SettingsEgressPhoneAdb" xml:space="preserve">
+    <value>Путь к adb.exe (пусто — найти автоматически)</value>
+  </data>
+  <data name="SettingsEgressPhoneSerial" xml:space="preserve">
+    <value>Серийный номер устройства (пусто — единственное)</value>
+  </data>
+  <data name="SettingsEgressPhoneLocalIp" xml:space="preserve">
+    <value>IP телефона на ПК (пусто — определить автоматически)</value>
+  </data>
+  <data name="SettingsEgressPhoneOffline" xml:space="preserve">
+    <value>Секунд без сети</value>
+  </data>
+  <data name="SettingsEgressPhoneTimeout" xml:space="preserve">
+    <value>Таймаут возврата, с</value>
+  </data>
+  <data name="SettingsEgressPhoneDailyLimit" xml:space="preserve">
+    <value>Дневной лимит трафика телефона, МБ (0 — без лимита)</value>
+  </data>
+  <data name="SettingsEgressExitOrder" xml:space="preserve">
+    <value>Приоритет выходов (через запятую: phone, warp, tor, proxies)</value>
+  </data>
+  <data name="SettingsEgressExitOrderHint" xml:space="preserve">
+    <value>Выходы перебираются в этом порядке: первый доступный используется, ротация переходит к следующему. WARP и прокси идут по системному маршруту (по проводу, если он подключён).</value>
+  </data>
+  <data name="SettingsEgressPreferWired" xml:space="preserve">
+    <value>Оставлять системный трафик на проводе при подключённом телефоне</value>
+  </data>
+  <data name="SettingsEgressPreferWiredHint" xml:space="preserve">
+    <value>Поднимает метрику телефонного адаптера, чтобы мобильные данные использовал только выход XNGPad, а Windows и остальные программы шли по проводу. Применяется при запуске выхода; нужны права администратора.</value>
+  </data>
+  <data name="SettingsEgressPhoneAdapterMetric" xml:space="preserve">
+    <value>Метрика телефонного адаптера (у провода обычно 5–55)</value>
+  </data>
+  <data name="SettingsEgressHealthCheck" xml:space="preserve">
+    <value>Проверка связи, с (0 — выкл)</value>
+  </data>
+  <data name="EgressPhoneTraffic" xml:space="preserve">
+    <value>Трафик телефона за {0}: получено {1}, отправлено {2}, всего {3}{4}</value>
+  </data>
+  <data name="EgressPhoneTrafficWarn" xml:space="preserve">
+    <value>Израсходовано больше 80% дневного лимита.</value>
+  </data>
+  <data name="EgressPhoneTrafficExceeded" xml:space="preserve">
+    <value>Дневной лимит исчерпан: ротация уводит трафик с телефона, если есть другой выход.</value>
+  </data>
+  <data name="StopAll" xml:space="preserve">
+    <value>Выключить всё</value>
+  </data>
+  <data name="BusyStopAll" xml:space="preserve">
+    <value>Останавливаю все компоненты XNGPad...</value>
+  </data>
+  <data name="AllStopped" xml:space="preserve">
+    <value>Все компоненты XNGPad остановлены</value>
+  </data>
 </root>

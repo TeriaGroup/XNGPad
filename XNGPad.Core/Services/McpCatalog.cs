@@ -104,6 +104,13 @@ public static class McpCatalog
 
     public static JsonObject CreateNode(McpDef def, AppSettings settings, string? secret = null, string? secret2 = null)
     {
+        var node = CreateNodeCore(def, settings, secret, secret2);
+        ProxyConfig.ApplyToNode(node, settings);
+        return node;
+    }
+
+    private static JsonObject CreateNodeCore(McpDef def, AppSettings settings, string? secret, string? secret2)
+    {
         JsonObject? env = null;
         if (!string.IsNullOrEmpty(def.TokenEnvKey) && !string.IsNullOrEmpty(secret))
             env = new JsonObject { [def.TokenEnvKey] = secret };

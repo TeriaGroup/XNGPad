@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using XNGPad.Core.Models;
 
 namespace XNGPad.Core.Services;
@@ -131,6 +132,33 @@ public sealed class OpenCodeService
         }
     }
 
+    public IReadOnlyList<string> ListEnabledMcpIds(string path)
+    {
+        if (!File.Exists(path))
+            return [];
+        try
+        {
+            if (JsonNode.Parse(File.ReadAllText(path, Encoding.UTF8)) is not JsonObject root
+                || root["mcp"] is not JsonObject mcp)
+                return [];
+            var list = new List<string>();
+            foreach (var entry in mcp)
+            {
+                if (entry.Value is not JsonObject node || entry.Key.Length == 0)
+                    continue;
+                if (node["enabled"] is JsonValue en && en.TryGetValue<bool>(out var on) && !on)
+                    continue;
+                list.Add(entry.Key);
+            }
+
+            return list;
+        }
+        catch
+        {
+            return [];
+        }
+    }
+
     public bool RepairMcp(string path)
     {
         if (!File.Exists(path) || !TryParseObject(ReadConfig(path), out var root) || root == null)
@@ -143,14 +171,13 @@ public sealed class OpenCodeService
         changed |= RepairHuggingFaceNode(mcp);
         changed |= DisableDeadRemote(mcp, "agentic-news");
         changed |= EnsureLocalTimeout(mcp);
-        changed |= RemoveMcpId(mcp, "git");
-        changed |= RemoveMcpId(mcp, "markitdown");
         changed |= RemoveMcpId(mcp, "agentic-news");
         changed |= RepairRemoteNodes(mcp);
         changed |= RepairUfpNode(mcp);
         changed |= RepairKompasNode(mcp);
         changed |= RepairElasticsearchNode(mcp);
         changed |= RepairMermaidNode(mcp);
+        changed |= NormalizeCommandPaths(mcp);
         if (!changed)
             return false;
         WriteBackup(path);
@@ -598,6 +625,275 @@ public sealed class OpenCodeService
         return changed;
     }
 
+    private static bool NormalizeCommandPaths(JsonObject mcp)
+    {
+        var changed = false;
+        foreach (var entry in mcp)
+        {
+            if (entry.Value is not JsonObject node)
+                continue;
+            if (node["command"] is JsonArray cmd)
+            {
+                for (var i = 0; i < cmd.Count; i++)
+                {
+                    if (cmd[i] is JsonValue value && value.TryGetValue<string>(out var arg))
+                    {
+                        var fixedArg = NormalizeArgument(arg);
+                        if (!string.Equals(fixedArg, arg, StringComparison.Ordinal))
+                        {
+                            cmd[i] = fixedArg;
+                            changed = true;
+                        }
+                    }
+                }
+            }
+
+            if (node["cwd"] is JsonValue cwdValue && cwdValue.TryGetValue<string>(out var cwd))
+            {
+                var fixedCwd = NormalizePath(cwd);
+                if (!string.Equals(fixedCwd, cwd, StringComparison.Ordinal))
+                {
+                    node["cwd"] = fixedCwd;
+                    changed = true;
+                }
+            }
+
+            if (node["environment"] is JsonObject env)
+            {
+                foreach (var pair in env)
+                {
+                    if (pair.Value is JsonValue val && val.TryGetValue<string>(out var text))
+                    {
+                        var fixedText = NormalizePath(text);
+                        if (!string.Equals(fixedText, text, StringComparison.Ordinal))
+                        {
+                            env[pair.Key] = fixedText;
+                            changed = true;
+                        }
+                    }
+                }
+            }
+        }
+
+        return changed;
+    }
+
+    private static string NormalizeArgument(string arg)
+    {
+        if (!arg.Contains('\\'))
+            return arg;
+        var eq = arg.IndexOf('=');
+        if (arg.StartsWith("--", StringComparison.Ordinal) && eq > 0)
+            return arg[..(eq + 1)] + NormalizePath(arg[(eq + 1)..]);
+        return NormalizePath(arg);
+    }
+
+    /// <summary>
+    /// Older builds wrote paths with doubled separators (C:\\Program Files\\...).
+    /// Those arguments are invalid for CreateProcess; collapse them, keeping UNC prefixes.
+    /// </summary>
+    public static string NormalizePath(string path)
+    {
+        if (string.IsNullOrEmpty(path) || !path.Contains('\\'))
+            return path;
+        var unc = path.StartsWith(@"\\", StringComparison.Ordinal);
+        var fixedPath = Regex.Replace(path, @"\\{2,}", @"\");
+        if (unc && !fixedPath.StartsWith(@"\\", StringComparison.Ordinal))
+            fixedPath = "\\" + fixedPath;
+        return fixedPath;
+    }
+
+    public bool SetMcpEnabled(string path, string id, bool enabled)
+    {
+        if (!File.Exists(path) || !TryParseObject(ReadConfig(path), out var root) || root == null)
+            return false;
+        if (root["mcp"] is not JsonObject mcp || mcp[id] is not JsonObject node)
+            return false;
+        if (node["enabled"] is JsonValue current && current.TryGetValue<bool>(out var on) && on == enabled)
+            return true;
+        WriteBackup(path);
+        node["enabled"] = enabled;
+        AtomicWrite(path, root.ToJsonString(WriteOptions) + Environment.NewLine);
+        return true;
+    }
+
+    public bool ApplyProxyEnvironment(string path, AppSettings settings)
+    {
+        if (!File.Exists(path) || !TryParseObject(ReadConfig(path), out var root) || root == null)
+            return false;
+        if (root["mcp"] is not JsonObject mcp)
+            return false;
+        var env = ProxyConfig.EnvironmentVariables(settings);
+        var changed = false;
+        foreach (var entry in mcp)
+        {
+            if (entry.Value is not JsonObject node || node["command"] is not JsonArray)
+                continue;
+            var bag = node["environment"] as JsonObject;
+            var nodeChanged = false;
+            foreach (var key in ProxyConfig.ManagedKeys)
+            {
+                if (env.TryGetValue(key, out var value))
+                {
+                    if (bag == null)
+                    {
+                        bag = new JsonObject();
+                        node["environment"] = bag;
+                    }
+
+                    if (bag[key] is not JsonValue existing || !existing.TryGetValue<string>(out var text) || text != value)
+                    {
+                        bag[key] = value;
+                        nodeChanged = true;
+                    }
+                }
+                else if (bag != null && bag.ContainsKey(key))
+                {
+                    bag.Remove(key);
+                    nodeChanged = true;
+                }
+            }
+
+            if (nodeChanged)
+            {
+                if (bag != null && bag.Count == 0)
+                    node.Remove("environment");
+                changed = true;
+            }
+        }
+
+        if (!changed)
+            return false;
+        WriteBackup(path);
+        AtomicWrite(path, root.ToJsonString(WriteOptions) + Environment.NewLine);
+        return true;
+    }
+
+    public const string DeepSeekProviderId = "deepseek-free";
+
+    public bool HasDeepSeekProvider(string path)
+    {
+        if (!File.Exists(path))
+            return false;
+        try
+        {
+            return JsonNode.Parse(File.ReadAllText(path, Encoding.UTF8)) is JsonObject root
+                   && root["providers"] is JsonObject providers
+                   && providers[DeepSeekProviderId] is JsonObject;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    public string ConnectDeepSeekProvider(string path, int port = 8000, string? apiKey = null)
+    {
+        JsonObject root;
+        if (!File.Exists(path))
+        {
+            root = new JsonObject { ["$schema"] = Constants.SchemaUrl };
+        }
+        else
+        {
+            var text = ReadConfig(path);
+            if (!TryParseObject(text, out var parsed) || parsed == null)
+            {
+                var brokenBackup = WriteBackup(path);
+                throw new BrokenOpenCodeJsonException(path, brokenBackup);
+            }
+
+            root = parsed;
+        }
+
+        var providers = root["providers"] as JsonObject;
+        var provider = BuildDeepSeekProvider(port, apiKey);
+        if (providers?[DeepSeekProviderId] is JsonObject existing
+            && existing.ToJsonString() == provider.ToJsonString())
+            return "";
+
+        var backup = File.Exists(path) ? WriteBackup(path) : "";
+        if (providers == null)
+        {
+            providers = new JsonObject();
+            root["providers"] = providers;
+        }
+
+        providers[DeepSeekProviderId] = provider;
+        root["$schema"] = Constants.SchemaUrl;
+        AtomicWrite(path, root.ToJsonString(WriteOptions) + Environment.NewLine);
+        return backup;
+    }
+
+    public string DisconnectDeepSeekProvider(string path)
+    {
+        if (!File.Exists(path))
+            return "";
+        var text = ReadConfig(path);
+        if (!TryParseObject(text, out var root) || root == null)
+        {
+            var backup = WriteBackup(path);
+            throw new BrokenOpenCodeJsonException(path, backup);
+        }
+
+        if (root["providers"] is not JsonObject providers || providers[DeepSeekProviderId] == null)
+            return "";
+        var result = WriteBackup(path);
+        providers.Remove(DeepSeekProviderId);
+        AtomicWrite(path, root.ToJsonString(WriteOptions) + Environment.NewLine);
+        return result;
+    }
+
+    private static JsonObject BuildDeepSeekProvider(int port, string? apiKey)
+    {
+        JsonObject Model(string name, bool reasoning) => new()
+        {
+            ["name"] = name,
+            ["capabilities"] = new JsonObject
+            {
+                ["tools"] = true,
+                ["input"] = new JsonArray("text"),
+                ["output"] = new JsonArray("text")
+            },
+            ["limit"] = new JsonObject
+            {
+                ["context"] = 128000,
+                ["input"] = 128000,
+                ["output"] = 8192
+            }
+        };
+
+        var chat = Model("DeepSeek Chat (Free)", false);
+        var think = Model("DeepSeek Think (Free)", true);
+        think["capabilities"]!["reasoning"] = new JsonObject { ["supported"] = true };
+        var search = Model("DeepSeek Search (Free)", false);
+        var thinkSearch = Model("DeepSeek Think + Search (Free)", true);
+        thinkSearch["capabilities"]!["reasoning"] = new JsonObject { ["supported"] = true };
+
+        var settings = new JsonObject
+        {
+            ["baseURL"] = $"http://127.0.0.1:{port}/v1",
+            ["headerTimeout"] = 300000,
+            ["chunkTimeout"] = 300000
+        };
+        if (!string.IsNullOrWhiteSpace(apiKey))
+            settings["apiKey"] = apiKey;
+
+        return new JsonObject
+        {
+            ["name"] = "DeepSeek Free (OwnApi)",
+            ["package"] = "@opencode/ai/providers/openai-compatible",
+            ["settings"] = settings,
+            ["models"] = new JsonObject
+            {
+                ["deepseek-chat"] = chat,
+                ["deepseek-think"] = think,
+                ["deepseek-search"] = search,
+                ["deepseek-think-search"] = thinkSearch
+            }
+        };
+    }
+
     public bool RepairTelegram(string path)
     {
         if (!File.Exists(path) || !TryParseObject(ReadConfig(path), out var root) || root == null)
@@ -614,14 +910,30 @@ public sealed class OpenCodeService
     public IReadOnlyList<McpSecret> ListSecrets(string path)
     {
         var list = new List<McpSecret>();
-        if (!File.Exists(path) || !TryParseObject(ReadConfig(path), out var root) || root?["mcp"] is not JsonObject mcp)
+        if (!File.Exists(path) || !TryParseObject(ReadConfig(path), out var root) || root == null)
             return list;
-        foreach (var entry in mcp)
+        if (root["mcp"] is JsonObject mcp)
         {
-            if (entry.Value is not JsonObject node)
-                continue;
-            CollectSecrets(list, entry.Key, "environment", node["environment"] as JsonObject);
-            CollectSecrets(list, entry.Key, "headers", node["headers"] as JsonObject);
+            foreach (var entry in mcp)
+            {
+                if (entry.Value is not JsonObject node)
+                    continue;
+                CollectSecrets(list, entry.Key, "environment", node["environment"] as JsonObject);
+                CollectSecrets(list, entry.Key, "headers", node["headers"] as JsonObject);
+                CollectProxyHeaderSecrets(list, entry.Key, node["environment"] as JsonObject);
+            }
+        }
+
+        if (root["providers"] is JsonObject providers)
+        {
+            foreach (var entry in providers)
+            {
+                if (entry.Value is not JsonObject provider)
+                    continue;
+                var key = ReadProviderApiKey(provider);
+                if (!string.IsNullOrWhiteSpace(key))
+                    list.Add(new McpSecret(entry.Key, "apiKey", key, "provider"));
+            }
         }
 
         return list;
@@ -629,12 +941,34 @@ public sealed class OpenCodeService
 
     public void SetSecret(string path, string id, string key, string place, string value)
     {
-        if (place is not ("environment" or "headers"))
+        if (place is not ("environment" or "headers" or "proxy-headers" or "provider"))
             throw new XNGPadException("ErrorGeneric");
         if (!File.Exists(path) || !TryParseObject(ReadConfig(path), out var root) || root == null)
             throw new XNGPadException("ErrorOpenCodeUnavailable", path);
+        if (place == "provider")
+        {
+            if (root["providers"] is not JsonObject providers || providers[id] is not JsonObject provider)
+                throw new XNGPadException("ErrorGeneric");
+            WriteBackup(path);
+            SetProviderApiKey(provider, key, value);
+            AtomicWrite(path, root.ToJsonString(WriteOptions) + Environment.NewLine);
+            return;
+        }
+
         if (root["mcp"] is not JsonObject mcp || mcp[id] is not JsonObject node)
             throw new XNGPadException("ErrorGeneric");
+        if (place == "proxy-headers")
+        {
+            var env = node["environment"] as JsonObject ?? new JsonObject();
+            var headers = ParseHeaders(env["MCP_REMOTE_HEADERS"]?.GetValue<string>()) ?? new JsonObject();
+            WriteBackup(path);
+            headers[key] = value;
+            env["MCP_REMOTE_HEADERS"] = headers.ToJsonString();
+            node["environment"] = env;
+            AtomicWrite(path, root.ToJsonString(WriteOptions) + Environment.NewLine);
+            return;
+        }
+
         var bag = node[place] as JsonObject;
         if (bag == null)
         {
@@ -647,12 +981,82 @@ public sealed class OpenCodeService
         AtomicWrite(path, root.ToJsonString(WriteOptions) + Environment.NewLine);
     }
 
+    private static string? ReadProviderApiKey(JsonObject provider)
+    {
+        foreach (var bagName in new[] { "settings", "options" })
+        {
+            if (provider[bagName] is JsonObject bag && bag["apiKey"] is JsonValue value
+                && value.TryGetValue<string>(out var text) && !string.IsNullOrWhiteSpace(text))
+                return text;
+        }
+
+        if (provider["apiKey"] is JsonValue direct && direct.TryGetValue<string>(out var directText)
+            && !string.IsNullOrWhiteSpace(directText))
+            return directText;
+        return null;
+    }
+
+    private static void SetProviderApiKey(JsonObject provider, string key, string value)
+    {
+        JsonObject bag;
+        if (provider["settings"] is JsonObject settings)
+            bag = settings;
+        else if (provider["options"] is JsonObject options)
+            bag = options;
+        else
+        {
+            bag = new JsonObject();
+            provider["settings"] = bag;
+        }
+
+        if (string.IsNullOrEmpty(value))
+            bag.Remove(key);
+        else
+            bag[key] = value;
+    }
+
+    private static JsonObject? ParseHeaders(string? raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw))
+            return null;
+        try
+        {
+            return JsonNode.Parse(raw) as JsonObject;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    private static void CollectProxyHeaderSecrets(List<McpSecret> list, string id, JsonObject? env)
+    {
+        if (env?["MCP_REMOTE_HEADERS"] is not JsonValue raw || !raw.TryGetValue<string>(out var text))
+            return;
+        var headers = ParseHeaders(text);
+        if (headers == null)
+            return;
+        foreach (var pair in headers)
+        {
+            if (pair.Value is not JsonValue val || !val.TryGetValue<string>(out var value) || string.IsNullOrWhiteSpace(value))
+                continue;
+            var name = pair.Key;
+            if (name.Equals("Content-Type", StringComparison.OrdinalIgnoreCase)
+                || name.Equals("Accept", StringComparison.OrdinalIgnoreCase)
+                || name.Equals("User-Agent", StringComparison.OrdinalIgnoreCase))
+                continue;
+            list.Add(new McpSecret(id, name, value, "proxy-headers"));
+        }
+    }
+
     private static void CollectSecrets(List<McpSecret> list, string id, string place, JsonObject? bag)
     {
         if (bag == null)
             return;
         foreach (var pair in bag)
         {
+            if (pair.Key.Equals("MCP_REMOTE_HEADERS", StringComparison.OrdinalIgnoreCase))
+                continue;
             if (pair.Value is not JsonValue val || !val.TryGetValue<string>(out var text))
                 continue;
             if (string.IsNullOrWhiteSpace(text) || !LooksLikeSecret(pair.Key, text))

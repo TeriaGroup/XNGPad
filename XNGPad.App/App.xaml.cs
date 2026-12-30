@@ -1,14 +1,16 @@
+using System.IO;
 using System.Net.Http;
 using System.Windows;
 using XNGPad.App.Services;
 using XNGPad.App.ViewModels;
+using XNGPad.Core.Models;
 using XNGPad.Core.Services;
 
 namespace XNGPad.App;
 
 public partial class App : Application
 {
-    protected override void OnStartup(StartupEventArgs e)
+    protected override async void OnStartup(StartupEventArgs e)
     {
         EventManager.RegisterClassHandler(
             typeof(Window),
@@ -33,10 +35,102 @@ public partial class App : Application
         var node = new NodeService();
         var installHttp = new HttpClient { Timeout = TimeSpan.FromMinutes(20) };
         var install = new InstallService(runner, installHttp);
+        var deepseek = new DeepSeekBridgeService(runner, install);
+        var egress = new EgressService(install);
+        var orchestrator = new DependencyOrchestrator(docker, searxng, deepseek, opencode, install, egress);
+
+        if (e.Args.Length >= 2 && e.Args[0].Equals("--task", StringComparison.OrdinalIgnoreCase))
+        {
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            try
+            {
+                await RunTaskAsync(e.Args[1], settings, docker, searxng, deepseek, orchestrator, egress);
+            }
+            catch
+            {
+                // Hidden logon tasks must never show a dialog or keep a process alive.
+            }
+
+            Shutdown();
+            return;
+        }
+
         var dialogs = new AppDialogs(loc);
-        var vm = new MainViewModel(docker, searxng, opencode, loc, settingsService, node, install, dialogs, settings);
+        var vm = new MainViewModel(
+            docker,
+            searxng,
+            opencode,
+            loc,
+            settingsService,
+            node,
+            install,
+            dialogs,
+            settings,
+            deepseek,
+            orchestrator,
+            runner,
+            egress);
         var window = new MainWindow(vm);
         dialogs.Owner = window;
+        ShutdownMode = ShutdownMode.OnExplicitShutdown;
+        window.Closed += async (_, _) =>
+        {
+            try
+            {
+                vm.Lifetime.Cancel();
+            }
+            catch
+            {
+            }
+
+            try
+            {
+                // Leave nothing behind: sidecar, WARP proxy mode, OwnApi and
+                // SearXNG are stopped before the process exits.
+                await vm.StopAllServicesAsync();
+            }
+            catch
+            {
+            }
+
+            Shutdown();
+        };
         window.Show();
+        vm.StartEgressPolling();
+    }
+
+    private static async Task RunTaskAsync(
+        string task,
+        AppSettings settings,
+        DockerService docker,
+        SearxngService searxng,
+        DeepSeekBridgeService deepseek,
+        DependencyOrchestrator orchestrator,
+        EgressService egress)
+    {
+        var id = AutoStartService.NormalizeTask(task);
+        switch (id)
+        {
+            case AutoStartService.DeepSeek:
+                if (settings.EgressEnabled)
+                    await egress.EnsureStartedAsync(settings);
+                var opencode = new OpenCodeService();
+                var opencodePath = opencode.ResolvePath(settings.OpenCodeConfigPath);
+                if (opencode.HasDeepSeekProvider(opencodePath))
+                    await deepseek.StartAsync(settings);
+                break;
+
+            case AutoStartService.Searxng:
+                if (await docker.StartDesktopAsync())
+                    await searxng.EnsureContainerAsync(settings, recreate: false, progress: null);
+                break;
+
+            case AutoStartService.OpenCode:
+                await orchestrator.PrepareForOpenCodeAsync(settings);
+                var exe = InstallService.FindOpenCode();
+                if (!string.IsNullOrWhiteSpace(exe) && File.Exists(exe))
+                    DependencyOrchestrator.StartOpenCodeProcess(exe!, settings);
+                break;
+        }
     }
 }

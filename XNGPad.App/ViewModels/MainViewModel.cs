@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Text.Json.Nodes;
 using System.Diagnostics;
 using System.IO;
+using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using XNGPad.App.Services;
@@ -20,6 +21,10 @@ public partial class MainViewModel : ObservableObject
     private readonly NodeService _node;
     private readonly InstallService _install;
     private readonly IAppDialogs _dialogs;
+    private readonly DeepSeekBridgeService _deepseek;
+    private readonly DependencyOrchestrator _orchestrator;
+    private readonly EgressService _egress;
+    private readonly IProcessRunner _runner;
     private AppSettings _settings;
     private DockerKind _dockerKind = DockerKind.Missing;
     private SearxngKind _searxngKind = SearxngKind.Off;
@@ -41,7 +46,11 @@ public partial class MainViewModel : ObservableObject
         NodeService node,
         InstallService install,
         IAppDialogs dialogs,
-        AppSettings settings)
+        AppSettings settings,
+        DeepSeekBridgeService deepseek,
+        DependencyOrchestrator orchestrator,
+        IProcessRunner runner,
+        EgressService? egress = null)
     {
         _docker = docker;
         _searxng = searxng;
@@ -52,6 +61,10 @@ public partial class MainViewModel : ObservableObject
         _install = install;
         _dialogs = dialogs;
         _settings = settings;
+        _deepseek = deepseek;
+        _orchestrator = orchestrator;
+        _runner = runner;
+        _egress = egress ?? new EgressService(install);
         IsRu = loc.Language == "ru";
         IsEn = loc.Language == "en";
         foreach (var def in McpCatalog.All.OrderBy(d => d.DisplayName, StringComparer.OrdinalIgnoreCase))
@@ -93,6 +106,51 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] private string editSearxngUrl = "";
     [ObservableProperty] private string editOpenCodePath = "";
     [ObservableProperty] private int editLanguageIndex;
+    [ObservableProperty] private bool editProxyEnabled;
+    [ObservableProperty] private string editProxyUrl = "";
+    [ObservableProperty] private string editProxyUsername = "";
+    [ObservableProperty] private string editProxyPassword = "";
+    [ObservableProperty] private string editProxyBypass = "";
+    [ObservableProperty] private string editOwnApiPort = "8000";
+    [ObservableProperty] private bool editEgressEnabled;
+    [ObservableProperty] private string editEgressPort = "41987";
+    [ObservableProperty] private string editEgressProxies = "";
+    [ObservableProperty] private string editEgressProxyListUrls = "";
+    [ObservableProperty] private string editEgressTorSocks = "";
+    [ObservableProperty] private string editEgressWarpSocks = "127.0.0.1:40000";
+    [ObservableProperty] private string editEgressWarpCommand = "";
+    [ObservableProperty] private bool editEgressAutoRotate = true;
+    [ObservableProperty] private bool editEgressAutoContinue = true;
+    [ObservableProperty] private bool editEgressPhoneEnabled;
+    [ObservableProperty] private string editEgressPhoneAdbPath = "";
+    [ObservableProperty] private string editEgressPhoneSerial = "";
+    [ObservableProperty] private string editEgressPhoneLocalIp = "";
+    [ObservableProperty] private string editEgressPhoneOfflineSeconds = "5";
+    [ObservableProperty] private string editEgressPhoneOnlineTimeoutSeconds = "45";
+    [ObservableProperty] private string editEgressPhoneDailyLimitMb = "0";
+    [ObservableProperty] private string editEgressExitOrder = "phone, warp, tor, proxies";
+    [ObservableProperty] private bool editEgressPreferWiredForSystem = true;
+    [ObservableProperty] private string editEgressPhoneInterfaceMetric = "600";
+    [ObservableProperty] private string editEgressHealthCheckSeconds = "60";
+    [ObservableProperty] private string egressStatusText = "";
+    [ObservableProperty] private string egressLevel = "mute";
+    [ObservableProperty] private string egressEventsText = "";
+    [ObservableProperty] private string egressPhoneTrafficText = "";
+    [ObservableProperty] private bool showEgressPhoneTraffic;
+    [ObservableProperty] private bool showRotateEgress;
+    private DispatcherTimer? _egressTimer;
+    private int _egressPollBusy;
+    [ObservableProperty] private string deepSeekStatusText = "";
+    [ObservableProperty] private string deepSeekLevel = "mute";
+    [ObservableProperty] private string pythonInstallStatus = "";
+    [ObservableProperty] private string deepSeekInstallStatus = "";
+    [ObservableProperty] private bool showInstallDeepSeek = true;
+    [ObservableProperty] private bool showStartDeepSeek;
+    [ObservableProperty] private bool showStopDeepSeek;
+    [ObservableProperty] private bool showLoginDeepSeek;
+    [ObservableProperty] private bool autoStartDeepSeek;
+    [ObservableProperty] private bool autoStartSearxng;
+    [ObservableProperty] private bool autoStartOpenCode;
     [ObservableProperty] private bool isInstallOpen;
     [ObservableProperty] private string nodeInstallStatus = "";
     [ObservableProperty] private string dockerInstallStatus = "";
@@ -107,6 +165,16 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] private string mathcadMcpInstallStatus = "";
 
     public bool IsHome => !IsSettingsOpen;
+
+    public string DeepSeekPowerText => Loc.Get(ShowStopDeepSeek ? "DeepSeekStop" : "DeepSeekStart");
+    public string AutoStartDeepSeekText => Loc.Get("AutoStartTaskDeepSeek") + ": " + Loc.Get(AutoStartDeepSeek ? "AutoStartOnShort" : "AutoStartOffShort");
+    public string AutoStartSearxngText => Loc.Get("AutoStartTaskSearxng") + ": " + Loc.Get(AutoStartSearxng ? "AutoStartOnShort" : "AutoStartOffShort");
+    public string AutoStartOpenCodeText => Loc.Get("AutoStartTaskOpenCode") + ": " + Loc.Get(AutoStartOpenCode ? "AutoStartOnShort" : "AutoStartOffShort");
+
+    partial void OnShowStopDeepSeekChanged(bool value) => OnPropertyChanged(nameof(DeepSeekPowerText));
+    partial void OnAutoStartDeepSeekChanged(bool value) => OnPropertyChanged(nameof(AutoStartDeepSeekText));
+    partial void OnAutoStartSearxngChanged(bool value) => OnPropertyChanged(nameof(AutoStartSearxngText));
+    partial void OnAutoStartOpenCodeChanged(bool value) => OnPropertyChanged(nameof(AutoStartOpenCodeText));
 
     public ObservableCollection<McpRow> McpRows { get; } = [];
     public ObservableCollection<McpRow> FilteredMcpRows { get; } = [];
@@ -194,6 +262,46 @@ public partial class MainViewModel : ObservableObject
         InstallOpenCodeCommand.NotifyCanExecuteChanged();
         InstallMatlabMcpCommand.NotifyCanExecuteChanged();
         InstallMathcadMcpCommand.NotifyCanExecuteChanged();
+        InstallDeepSeekCommand.NotifyCanExecuteChanged();
+        LoginDeepSeekCommand.NotifyCanExecuteChanged();
+        ToggleDeepSeekCommand.NotifyCanExecuteChanged();
+        SaveSettingsCommand.NotifyCanExecuteChanged();
+        RotateEgressCommand.NotifyCanExecuteChanged();
+        RefreshEgressCommand.NotifyCanExecuteChanged();
+        StopAllCommand.NotifyCanExecuteChanged();
+    }
+
+    /// <summary>
+    /// Stops everything XNGPad can start: egress sidecar, WARP proxy mode,
+    /// DeepSeek/OwnApi bridge and the SearXNG container. Does not touch the
+    /// user's OpenCode, Docker Desktop or system network settings.
+    /// </summary>
+    public async Task StopAllServicesAsync(CancellationToken ct = default)
+    {
+        try
+        {
+            await _egress.StopAsync(_settings, ct);
+        }
+        catch
+        {
+        }
+
+        try
+        {
+            await _deepseek.StopAsync(ct, _settings);
+        }
+        catch
+        {
+        }
+
+        try
+        {
+            if (_docker.IsInstalled())
+                await _searxng.StopAsync(_settings.ResolvedContainerName(), ct);
+        }
+        catch
+        {
+        }
     }
 
     public async Task InitializeAsync()
@@ -507,23 +615,43 @@ public partial class MainViewModel : ObservableObject
 
         var cfg = _opencode.ResolvePath(_settings.OpenCodeConfigPath);
         IReadOnlyList<string> disabled = [];
+        var warnings = new List<string>();
+        IsBusy = true;
+        BusyText = Loc.Get("BusyPreparingOpenCode");
         try
         {
             await EnsureConfiguredMermaidAsync();
             _opencode.RepairMcp(cfg);
+            _opencode.ApplyProxyEnvironment(cfg, _settings);
+            var report = await _orchestrator.PrepareForOpenCodeAsync(_settings);
+            warnings.AddRange(report.Warnings);
             disabled = await Task.Run(() => _opencode.DisableUnresponsive(cfg));
             foreach (var id in disabled)
                 AppLog.Write(id + ": no handshake, disabled so OpenCode can start");
         }
-        catch
+        catch (Exception ex)
         {
+            warnings.Add(Describe(ex));
+        }
+        finally
+        {
+            IsBusy = false;
+            BusyText = "";
         }
 
-        StartOpenCode(exe);
+        DependencyOrchestrator.StartOpenCodeProcess(exe, _settings);
         OpenCodeRunning = true;
         if (disabled.Count > 0)
         {
             Banner = Loc.Get("OpenCodeMcpsDisabled") + " " + string.Join(", ", disabled);
+            BannerLevel = "warn";
+            return;
+        }
+
+        if (warnings.Count > 0)
+        {
+            Banner = Loc.Get(restart ? "OpenCodeRestarted" : "OpenCodeStarted") + Environment.NewLine
+                + string.Join(Environment.NewLine, warnings);
             BannerLevel = "warn";
             return;
         }
@@ -545,15 +673,6 @@ public partial class MainViewModel : ObservableObject
         Banner = Loc.Get("OpenCodeStopped");
         BannerLevel = "ok";
         OpenCodeRunning = false;
-    }
-
-    private static void StartOpenCode(string path)
-    {
-        Process.Start(new ProcessStartInfo
-        {
-            FileName = path,
-            UseShellExecute = true
-        });
     }
 
     private static bool StopOpenCode()
@@ -635,6 +754,32 @@ public partial class MainViewModel : ObservableObject
         EditContainerName = _settings.ResolvedContainerName();
         EditSearxngUrl = _settings.ResolvedUrl();
         EditOpenCodePath = _settings.OpenCodeConfigPath ?? "";
+        EditProxyEnabled = _settings.ProxyEnabled;
+        EditProxyUrl = _settings.ProxyUrl ?? "";
+        EditProxyUsername = _settings.ProxyUsername ?? "";
+        EditProxyPassword = _settings.ProxyPassword ?? "";
+        EditProxyBypass = _settings.ProxyBypass ?? "";
+        EditOwnApiPort = _settings.ResolvedOwnApiPort().ToString();
+        EditEgressEnabled = _settings.EgressEnabled;
+        EditEgressPort = _settings.ResolvedEgressPort().ToString();
+        EditEgressProxies = string.Join(Environment.NewLine, _settings.EgressProxies ?? []);
+        EditEgressProxyListUrls = string.Join(Environment.NewLine, _settings.EgressProxyListUrls ?? []);
+        EditEgressTorSocks = _settings.EgressTorSocks ?? "";
+        EditEgressWarpSocks = _settings.EgressWarpSocks ?? "";
+        EditEgressWarpCommand = _settings.EgressWarpCommand ?? "";
+        EditEgressAutoRotate = _settings.EgressAutoRotate;
+        EditEgressAutoContinue = _settings.EgressAutoContinue;
+        EditEgressPhoneEnabled = _settings.EgressPhoneEnabled;
+        EditEgressPhoneAdbPath = _settings.EgressPhoneAdbPath ?? "";
+        EditEgressPhoneSerial = _settings.EgressPhoneSerial ?? "";
+        EditEgressPhoneLocalIp = _settings.EgressPhoneLocalIp ?? "";
+        EditEgressPhoneOfflineSeconds = (_settings.EgressPhoneOfflineSeconds > 0 ? _settings.EgressPhoneOfflineSeconds : 5).ToString();
+        EditEgressPhoneOnlineTimeoutSeconds = (_settings.EgressPhoneOnlineTimeoutSeconds > 0 ? _settings.EgressPhoneOnlineTimeoutSeconds : 45).ToString();
+        EditEgressPhoneDailyLimitMb = Math.Max(0, _settings.EgressPhoneDailyLimitMb).ToString();
+        EditEgressExitOrder = string.Join(", ", EgressService.NormalizeExitOrder(_settings.EgressExitOrder));
+        EditEgressPreferWiredForSystem = _settings.EgressPreferWiredForSystem;
+        EditEgressPhoneInterfaceMetric = Math.Clamp(_settings.EgressPhoneInterfaceMetric > 0 ? _settings.EgressPhoneInterfaceMetric : 600, 1, 9999).ToString();
+        EditEgressHealthCheckSeconds = Math.Clamp(_settings.EgressHealthCheckSeconds, 0, 3600).ToString();
         var lang = _settings.Language ?? "";
         EditLanguageIndex = lang.StartsWith("ru", StringComparison.OrdinalIgnoreCase) ? 1
             : lang.StartsWith("en", StringComparison.OrdinalIgnoreCase) ? 2
@@ -801,6 +946,104 @@ public partial class MainViewModel : ObservableObject
             Banner = Loc.Get("InstallOpenCodeOk");
             BannerLevel = "ok";
         });
+    }
+
+    [RelayCommand(CanExecute = nameof(CanInstall))]
+    private async Task InstallDeepSeekAsync()
+    {
+        await RunBusyAsync("BusyInstallingDeepSeek", async ct =>
+        {
+            var progress = new Progress<string>(key => BusyText = Loc.Get(key));
+            await _deepseek.EnsureDeployedAsync(_settings, progress, ct);
+            var path = _opencode.ResolvePath(_settings.OpenCodeConfigPath);
+            _opencode.RepairMcp(path);
+            _opencode.ApplyProxyEnvironment(path, _settings);
+            _deepseek.ConnectProvider(_settings, _opencode, path);
+            try
+            {
+                await _deepseek.StartAsync(_settings, progress, ct);
+            }
+            catch (XNGPadException)
+            {
+                BusyText = Loc.Get("BusyOwnApiLogin");
+                await _deepseek.LoginAsync(_settings, ct);
+                await _deepseek.StartAsync(_settings, progress, ct);
+            }
+
+            RefreshInstallStatus();
+            await LoadExtraStatusAsync(ct);
+            Banner = Loc.Get("InstallDeepSeekOk");
+            BannerLevel = "ok";
+        });
+    }
+
+    [RelayCommand(CanExecute = nameof(CanInstall))]
+    private async Task LoginDeepSeekAsync()
+    {
+        await RunBusyAsync("BusyOwnApiLogin", async ct =>
+        {
+            var progress = new Progress<string>(key => BusyText = Loc.Get(key));
+            await _deepseek.LoginAsync(_settings, ct);
+            await _deepseek.StartAsync(_settings, progress, ct);
+            var path = _opencode.ResolvePath(_settings.OpenCodeConfigPath);
+            _deepseek.ConnectProvider(_settings, _opencode, path);
+            RefreshInstallStatus();
+            await LoadExtraStatusAsync(ct);
+            Banner = Loc.Get("InstallDeepSeekOk");
+            BannerLevel = "ok";
+        });
+    }
+
+    [RelayCommand(CanExecute = nameof(CanRun))]
+    private async Task ToggleDeepSeekAsync()
+    {
+        await RunBusyAsync("BusyStartingDeepSeek", async ct =>
+        {
+            var status = await _deepseek.GetStatusAsync(_settings, ct);
+            if (status.Running)
+            {
+                await _deepseek.StopAsync(ct);
+                Banner = Loc.Get("DeepSeekStopped");
+                BannerLevel = "info";
+            }
+            else
+            {
+                var progress = new Progress<string>(key => BusyText = Loc.Get(key));
+                await _deepseek.StartAsync(_settings, progress, ct);
+                var path = _opencode.ResolvePath(_settings.OpenCodeConfigPath);
+                _deepseek.ConnectProvider(_settings, _opencode, path);
+                Banner = Loc.Get("DeepSeekStarted");
+                BannerLevel = "ok";
+            }
+
+            await LoadExtraStatusAsync(ct);
+        });
+    }
+
+    [RelayCommand]
+    private async Task ToggleAutoStartAsync(string? task)
+    {
+        var id = AutoStartService.NormalizeTask(task);
+        if (id == null)
+            return;
+        var exe = Environment.ProcessPath;
+        if (string.IsNullOrWhiteSpace(exe))
+            return;
+        try
+        {
+            var enabled = await AutoStartService.IsEnabledAsync(_runner, id, Lifetime.Token);
+            await AutoStartService.SetEnabledAsync(_runner, id, exe, !enabled, Lifetime.Token);
+            await LoadAutoStartAsync(Lifetime.Token);
+            Banner = Loc.Get(!enabled ? "AutoStartOn" : "AutoStartOff");
+            BannerLevel = "ok";
+        }
+        catch (XNGPadException ex)
+        {
+            Banner = Loc.Get(ex.Key);
+            if (!string.IsNullOrWhiteSpace(ex.Detail))
+                Banner += " — " + ex.Detail;
+            BannerLevel = "err";
+        }
     }
 
     private async Task ToggleMcpAsync(McpRow row)
@@ -1096,18 +1339,165 @@ public partial class MainViewModel : ObservableObject
             2 => "en",
             _ => ""
         };
+        if (!int.TryParse(EditOwnApiPort.Trim(), out var ownApiPort) || ownApiPort is < 1 or > 65535)
+        {
+            Banner = Loc.Get("ErrorOwnApiPort");
+            BannerLevel = "err";
+            return;
+        }
+
+        if (EditProxyEnabled)
+        {
+            if (!ProxyConfig.TryNormalize(EditProxyUrl, out _))
+            {
+                Banner = Loc.Get("ErrorProxyUrl");
+                BannerLevel = "err";
+                return;
+            }
+        }
+
+        if (!int.TryParse(EditEgressPort.Trim(), out var egressPort) || egressPort is < 1 or > 65535)
+        {
+            Banner = Loc.Get("ErrorEgressPort");
+            BannerLevel = "err";
+            return;
+        }
+
+        var wasEgress = _settings.EgressEnabled;
         _settings = _settings.WithEditor(
             port,
             name,
             url.TrimEnd('/'),
             string.IsNullOrWhiteSpace(EditOpenCodePath) ? null : EditOpenCodePath.Trim(),
             lang);
+        _settings = _settings.WithProxy(
+            EditProxyEnabled,
+            EditProxyUrl.Trim(),
+            EditProxyUsername.Trim(),
+            EditProxyPassword,
+            EditProxyBypass.Trim());
+        _settings.OwnApiPort = ownApiPort;
+        _settings.EgressEnabled = EditEgressEnabled;
+        _settings.EgressPort = egressPort;
+        if (_settings.EgressControlPort == egressPort)
+            _settings.EgressControlPort = egressPort == 41988 ? 41989 : 41988;
+        _settings.EgressProxies = SplitLines(EditEgressProxies);
+        _settings.EgressProxyListUrls = SplitLines(EditEgressProxyListUrls);
+        _settings.EgressTorSocks = EditEgressTorSocks.Trim();
+        _settings.EgressWarpSocks = EditEgressWarpSocks.Trim();
+        _settings.EgressWarpCommand = EditEgressWarpCommand.Trim();
+        _settings.EgressAutoRotate = EditEgressAutoRotate;
+        _settings.EgressAutoContinue = EditEgressAutoContinue;
+        _settings.EgressPhoneEnabled = EditEgressPhoneEnabled;
+        _settings.EgressPhoneAdbPath = EditEgressPhoneAdbPath.Trim();
+        _settings.EgressPhoneSerial = EditEgressPhoneSerial.Trim();
+        _settings.EgressPhoneLocalIp = EditEgressPhoneLocalIp.Trim();
+        _settings.EgressPhoneOfflineSeconds = int.TryParse(EditEgressPhoneOfflineSeconds.Trim(), out var phoneOff) ? Math.Clamp(phoneOff, 2, 30) : 5;
+        _settings.EgressPhoneOnlineTimeoutSeconds = int.TryParse(EditEgressPhoneOnlineTimeoutSeconds.Trim(), out var phoneTimeout) ? Math.Clamp(phoneTimeout, 10, 180) : 45;
+        _settings.EgressPhoneDailyLimitMb = int.TryParse(EditEgressPhoneDailyLimitMb.Trim(), out var phoneLimit) ? Math.Clamp(phoneLimit, 0, 1000000) : 0;
+        _settings.EgressExitOrder = EgressService.NormalizeExitOrder(
+            EditEgressExitOrder.Split([',', ';', ' ', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+        _settings.EgressPreferWiredForSystem = EditEgressPreferWiredForSystem;
+        _settings.EgressPhoneInterfaceMetric = int.TryParse(EditEgressPhoneInterfaceMetric.Trim(), out var phoneMetric) ? Math.Clamp(phoneMetric, 1, 9999) : 600;
+        _settings.EgressHealthCheckSeconds = int.TryParse(EditEgressHealthCheckSeconds.Trim(), out var healthCheck) ? Math.Clamp(healthCheck, 0, 3600) : 60;
+        EditEgressExitOrder = string.Join(", ", _settings.EgressExitOrder);
+        EditEgressPhoneInterfaceMetric = _settings.EgressPhoneInterfaceMetric.ToString();
+        EditEgressHealthCheckSeconds = _settings.EgressHealthCheckSeconds.ToString();
         _settingsService.Save(_settings);
         ApplyLanguage(SettingsService.ResolveLanguage(_settings));
+        try
+        {
+            var cfg = _opencode.ResolvePath(_settings.OpenCodeConfigPath);
+            _opencode.RepairMcp(cfg);
+            _opencode.ApplyProxyEnvironment(cfg, _settings);
+            if (_opencode.HasDeepSeekProvider(cfg))
+                _deepseek.ConnectProvider(_settings, _opencode, cfg);
+        }
+        catch (Exception ex)
+        {
+            ShowError(ex);
+        }
+
+        try
+        {
+            if (_settings.EgressEnabled)
+            {
+                await _egress.StopAsync(_settings);
+                await _egress.EnsureStartedAsync(_settings);
+            }
+            else if (wasEgress)
+            {
+                await _egress.StopAsync(_settings);
+            }
+        }
+        catch (Exception ex)
+        {
+            Banner = Describe(ex);
+            BannerLevel = "warn";
+        }
+
         IsSettingsOpen = false;
         Banner = Loc.Get("SettingsSaved");
         BannerLevel = "ok";
         await RefreshAsync();
+    }
+
+    private static List<string> SplitLines(string text) =>
+        text.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Where(x => x.Length > 0 && !x.StartsWith('#'))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+    [RelayCommand(CanExecute = nameof(CanRun))]
+    private async Task RotateEgressAsync()
+    {
+        await RunBusyAsync("BusyEgressRotate", async ct =>
+        {
+            if (!_settings.EgressEnabled)
+            {
+                Banner = Loc.Get("EgressDisabled");
+                BannerLevel = "warn";
+                return;
+            }
+
+            await _egress.EnsureStartedAsync(_settings, null, ct);
+            var status = await _egress.RotateAsync(_settings, ct);
+            ApplyEgressStatus(status);
+            Banner = status.Message.Length > 0 ? status.Message : Loc.Get("SettingsSaved");
+            BannerLevel = status.Message.StartsWith("switched", StringComparison.OrdinalIgnoreCase) ? "ok" : "warn";
+        });
+    }
+
+    [RelayCommand(CanExecute = nameof(CanRun))]
+    private async Task RefreshEgressAsync()
+    {
+        await RunBusyAsync("BusyEgressStart", async ct =>
+        {
+            if (!_settings.EgressEnabled)
+            {
+                Banner = Loc.Get("EgressDisabled");
+                BannerLevel = "warn";
+                return;
+            }
+
+            await _egress.EnsureStartedAsync(_settings, null, ct);
+            var status = await _egress.RefreshAsync(_settings, ct);
+            ApplyEgressStatus(status);
+            Banner = Loc.Get("EgressRefreshed");
+            BannerLevel = "ok";
+        });
+    }
+
+    [RelayCommand(CanExecute = nameof(CanRun))]
+    private async Task StopAllAsync()
+    {
+        await RunBusyAsync("BusyStopAll", async ct =>
+        {
+            await StopAllServicesAsync(ct);
+            await LoadStatusAsync(ct);
+            Banner = Loc.Get("AllStopped");
+            BannerLevel = "ok";
+        });
     }
 
     private void ApplyLanguage(string lang)
@@ -1116,6 +1506,10 @@ public partial class MainViewModel : ObservableObject
         IsRu = Loc.Language == "ru";
         IsEn = Loc.Language == "en";
         OnPropertyChanged(nameof(Loc));
+        OnPropertyChanged(nameof(DeepSeekPowerText));
+        OnPropertyChanged(nameof(AutoStartDeepSeekText));
+        OnPropertyChanged(nameof(AutoStartSearxngText));
+        OnPropertyChanged(nameof(AutoStartOpenCodeText));
         ApplyStatusTexts();
         RefreshInstallStatus();
         if (Loc.Language == "ru")
@@ -1127,6 +1521,13 @@ public partial class MainViewModel : ObservableObject
         var nodeOk = _node.IsNpxAvailable() || _install.IsNodeInstalled();
         var dockerOk = _docker.IsInstalled();
         var ocOk = _install.IsOpenCodeInstalled();
+        var pythonOk = InstallService.FindPython312() != null;
+        var deepSeekOk = DeepSeekBridgeService.IsDeployed(DeepSeekBridgeService.ResolveDir(_settings));
+        var dsPath = _opencode.ResolvePath(_settings.OpenCodeConfigPath);
+        var deepSeekConnected = _opencode.HasDeepSeekProvider(dsPath);
+        PythonInstallStatus = Loc.Get(pythonOk ? "StatusInstalled" : "StatusMissing");
+        DeepSeekInstallStatus = Loc.Get(deepSeekOk ? "StatusInstalled" : "StatusMissing");
+        ShowInstallDeepSeek = !deepSeekOk || !deepSeekConnected;
         var matlabOk = _install.IsMatlabInstalled(_settings.MatlabInstallDir);
         var matlabMcpOk = _install.IsMatlabMcpInstalled();
         var mathcadMcpOk = _install.IsMathcadMcpInstalled();
@@ -1141,10 +1542,11 @@ public partial class MainViewModel : ObservableObject
         ShowInstallOpenCode = !ocOk;
         ShowInstallMatlabMcp = !matlabMcpOk;
         ShowInstallMathcadMcp = !mathcadMcpOk;
-        var path = _opencode.ResolvePath(_settings.OpenCodeConfigPath);
+        var path = dsPath;
         try
         {
             _opencode.RepairMcp(path);
+            _opencode.ApplyProxyEnvironment(path, _settings);
         }
         catch
         {
@@ -1254,8 +1656,12 @@ public partial class MainViewModel : ObservableObject
         });
     }
 
-    private string TitleFor(string id) =>
-        McpCatalog.All.FirstOrDefault(x => x.Id.Equals(id, StringComparison.OrdinalIgnoreCase))?.DisplayName ?? id;
+    private string TitleFor(string id)
+    {
+        if (id.Equals(OpenCodeService.DeepSeekProviderId, StringComparison.OrdinalIgnoreCase))
+            return "DeepSeek Free (OwnApi)";
+        return McpCatalog.All.FirstOrDefault(x => x.Id.Equals(id, StringComparison.OrdinalIgnoreCase))?.DisplayName ?? id;
+    }
 
     private static string? UrlFor(string id)
     {
@@ -1500,8 +1906,162 @@ public partial class MainViewModel : ObservableObject
         _dialogs.ShowGuide(row.Id, Loc.Get(row.GuideKey), row.TokenUrl);
     }
 
+    private async Task LoadExtraStatusAsync(CancellationToken ct)
+    {
+        var egress = await _egress.GetStatusAsync(_settings, ct);
+        ApplyEgressStatus(egress);
+        var status = await _deepseek.GetStatusAsync(_settings, ct);
+        DeepSeekStatusText = status switch
+        {
+            { Running: true } => Loc.Get("DeepSeekRunning", status.Port),
+            { Deployed: true } => Loc.Get("DeepSeekStoppedStatus"),
+            _ => Loc.Get("DeepSeekNotInstalled")
+        };
+        DeepSeekLevel = status.Running ? "ok" : status.Deployed ? "warn" : "mute";
+        ShowStartDeepSeek = status.Deployed && !status.Running;
+        ShowStopDeepSeek = status.Running;
+        ShowLoginDeepSeek = status.Deployed;
+    }
+
+    private void ApplyEgressStatus(EgressStatus status)
+    {
+        if (!_settings.EgressEnabled)
+        {
+            EgressStatusText = Loc.Get("EgressDisabled");
+            EgressLevel = "mute";
+            ShowRotateEgress = false;
+            ShowEgressPhoneTraffic = false;
+            EgressPhoneTrafficText = "";
+        }
+        else if (status.Running)
+        {
+            EgressStatusText = Loc.Get(
+                "EgressRunning",
+                status.Current,
+                string.IsNullOrEmpty(status.CurrentIp) ? "…" : status.CurrentIp,
+                status.Entries,
+                status.RotateCount);
+            EgressLevel = "ok";
+            ShowRotateEgress = true;
+            ApplyPhoneTraffic(status.PhoneTraffic);
+        }
+        else
+        {
+            EgressStatusText = Loc.Get("EgressNotRunning");
+            EgressLevel = "warn";
+            ShowRotateEgress = false;
+            ShowEgressPhoneTraffic = false;
+            EgressPhoneTrafficText = "";
+        }
+
+        var events = status.Events ?? [];
+        EgressEventsText = events.Count == 0
+            ? Loc.Get("EgressNoEvents")
+            : string.Join(Environment.NewLine, events);
+    }
+
+    private void ApplyPhoneTraffic(PhoneTrafficStatus? traffic)
+    {
+        if (traffic == null || (traffic.Total <= 0 && traffic.LimitBytes <= 0))
+        {
+            ShowEgressPhoneTraffic = false;
+            EgressPhoneTrafficText = "";
+            return;
+        }
+
+        var limit = traffic.LimitBytes > 0
+            ? $" / {FormatBytes(traffic.LimitBytes)} ({traffic.Percent}%)"
+            : "";
+        var text = Loc.Get(
+            "EgressPhoneTraffic",
+            traffic.Day,
+            FormatBytes(traffic.Rx),
+            FormatBytes(traffic.Tx),
+            FormatBytes(traffic.Total),
+            limit);
+        if (traffic.Exceeded)
+            text += Environment.NewLine + Loc.Get("EgressPhoneTrafficExceeded");
+        else if (traffic.Warn)
+            text += Environment.NewLine + Loc.Get("EgressPhoneTrafficWarn");
+        EgressPhoneTrafficText = text;
+        ShowEgressPhoneTraffic = true;
+    }
+
+    private static string FormatBytes(long bytes)
+    {
+        if (bytes >= 1024L * 1024 * 1024)
+            return $"{bytes / (1024.0 * 1024 * 1024):0.00} GB";
+        if (bytes >= 1024L * 1024)
+            return $"{bytes / (1024.0 * 1024):0.0} MB";
+        if (bytes >= 1024)
+            return $"{bytes / 1024.0:0.0} KB";
+        return $"{bytes} B";
+    }
+
+    /// <summary>
+    /// Refreshes the egress card (including the phone traffic counter) while
+    /// the window is open. The timer stops when Lifetime is cancelled.
+    /// </summary>
+    public void StartEgressPolling()
+    {
+        if (_egressTimer != null)
+            return;
+        _egressTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
+        _egressTimer.Tick += async (_, _) =>
+        {
+            if (_egressPollBusy != 0 || IsBusy || !_settings.EgressEnabled || Lifetime.IsCancellationRequested)
+                return;
+            _egressPollBusy = 1;
+            try
+            {
+                var status = await _egress.GetStatusAsync(_settings, Lifetime.Token);
+                if (!Lifetime.IsCancellationRequested)
+                    ApplyEgressStatus(status);
+            }
+            catch
+            {
+                // keep the previous status; the next tick retries
+            }
+            finally
+            {
+                _egressPollBusy = 0;
+            }
+        };
+        Lifetime.Token.Register(() =>
+        {
+            var timer = _egressTimer;
+            if (timer == null)
+                return;
+            if (timer.Dispatcher.CheckAccess())
+                timer.Stop();
+            else
+                timer.Dispatcher.BeginInvoke(timer.Stop);
+        });
+        _egressTimer.Start();
+    }
+
+    private async Task LoadAutoStartAsync(CancellationToken ct)
+    {
+        AutoStartDeepSeek = await AutoStartService.IsEnabledAsync(_runner, AutoStartService.DeepSeek, ct);
+        AutoStartSearxng = await AutoStartService.IsEnabledAsync(_runner, AutoStartService.Searxng, ct);
+        AutoStartOpenCode = await AutoStartService.IsEnabledAsync(_runner, AutoStartService.OpenCode, ct);
+    }
+
     private async Task LoadStatusAsync(CancellationToken ct)
     {
+        try
+        {
+            await LoadExtraStatusAsync(ct);
+            await LoadAutoStartAsync(ct);
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch
+        {
+        }
+
         _cliMissing = _docker.DesktopPresentButCliMissing();
         _desktopRunning = _docker.IsDesktopProcessRunning();
         if (!_docker.IsInstalled())

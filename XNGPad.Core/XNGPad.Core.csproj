@@ -9,6 +9,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Egress\*.py" />
+    <EmbeddedResource Include="OwnApi\**\*" />
+  </ItemGroup>
+
+  <ItemGroup>
     <EmbeddedResource Remove="Resources\Resources.resx" />
     <EmbeddedResource Update="Resources\Resources.en.resx">
       <LogicalName>XNGPad.i18n.en.resx</LogicalName>
