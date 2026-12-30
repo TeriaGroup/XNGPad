@@ -122,6 +122,14 @@
                         </StackPanel>
                     </Button>
 
+                    <Button Command="{Binding OpenGuideCommand}" Style="{StaticResource NavButton}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE897;" FontFamily="{StaticResource IconFont}" FontSize="15"
+                                       VerticalAlignment="Center" Width="24"/>
+                            <TextBlock Text="{Binding Loc[NavGuide]}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
                     <Button Command="{Binding ShowLogCommand}" Style="{StaticResource NavButton}"
                             Visibility="{Binding ShowLog, Converter={StaticResource BoolVis}}">
                         <StackPanel Orientation="Horizontal">
@@ -415,6 +423,34 @@
                     <!-- Settings -->
                     <StackPanel Visibility="{Binding IsSettingsOpen, Converter={StaticResource BoolVis}}">
                         <Border Style="{StaticResource Card}" Padding="18" Margin="0,0,0,14">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding Loc[SettingsIntro]}" TextWrapping="Wrap" FontSize="13"
+                                           Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"
+                                           Margin="0,0,16,0"/>
+                                <Button Grid.Column="1" Content="{Binding Loc[SettingsOpenGuide]}"
+                                        Command="{Binding OpenGuideCommand}"
+                                        Style="{StaticResource CardButton}" VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}" Padding="18" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Loc[SettingsSectionInterface]}" Style="{StaticResource SectionTitle}"/>
+                                <TextBlock Text="{Binding Loc[SettingsLanguage]}" Style="{StaticResource FieldLabel}"/>
+                                <ComboBox Style="{StaticResource DarkCombo}" SelectedIndex="{Binding EditLanguageIndex, Mode=TwoWay}"
+                                          Width="240" HorizontalAlignment="Left">
+                                    <ComboBoxItem Content="{Binding DataContext.Loc[SettingsLanguageOs], RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                    <ComboBoxItem Content="{Binding DataContext.Loc[SettingsLanguageRu], RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                    <ComboBoxItem Content="{Binding DataContext.Loc[SettingsLanguageEn], RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                </ComboBox>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}" Padding="18" Margin="0,0,0,14">
                             <StackPanel>
                                 <TextBlock Text="{Binding Loc[SettingsSectionSearxng]}" Style="{StaticResource SectionTitle}"/>
                                 <Grid>
@@ -458,173 +494,181 @@
 
                         <Border Style="{StaticResource Card}" Padding="18" Margin="0,0,0,14">
                             <StackPanel>
-                                <TextBlock Text="{Binding Loc[SettingsSectionInterface]}" Style="{StaticResource SectionTitle}"/>
-                                <TextBlock Text="{Binding Loc[SettingsLanguage]}" Style="{StaticResource FieldLabel}"/>
-                                <ComboBox Style="{StaticResource DarkCombo}" SelectedIndex="{Binding EditLanguageIndex, Mode=TwoWay}"
-                                          Width="240" HorizontalAlignment="Left">
-                                    <ComboBoxItem Content="{Binding DataContext.Loc[SettingsLanguageOs], RelativeSource={RelativeSource AncestorType=Window}}"/>
-                                    <ComboBoxItem Content="{Binding DataContext.Loc[SettingsLanguageRu], RelativeSource={RelativeSource AncestorType=Window}}"/>
-                                    <ComboBoxItem Content="{Binding DataContext.Loc[SettingsLanguageEn], RelativeSource={RelativeSource AncestorType=Window}}"/>
-                                </ComboBox>
+                                <TextBlock Text="{Binding Loc[SettingsSectionDeepSeek]}" Style="{StaticResource SectionTitle}"/>
+                                <TextBlock Text="{Binding Loc[SettingsOwnApiHint]}" TextWrapping="Wrap" FontSize="12.5"
+                                           Foreground="{StaticResource MutedBrush}" Margin="0,0,0,12"/>
+                                <TextBlock Text="{Binding Loc[SettingsOwnApiPort]}" Style="{StaticResource FieldLabel}"/>
+                                <TextBox Text="{Binding EditOwnApiPort, UpdateSourceTrigger=PropertyChanged}"
+                                         Style="{StaticResource FieldBox}" Width="160" HorizontalAlignment="Left"/>
                             </StackPanel>
                         </Border>
 
                         <Border Style="{StaticResource Card}" Padding="18" Margin="0,0,0,14">
                             <StackPanel>
                                 <TextBlock Text="{Binding Loc[SettingsProxySection]}" Style="{StaticResource SectionTitle}"/>
+                                <TextBlock Text="{Binding Loc[SettingsProxyIntro]}" TextWrapping="Wrap" FontSize="12.5"
+                                           Foreground="{StaticResource MutedBrush}" Margin="0,0,0,12"/>
                                 <CheckBox Content="{Binding Loc[SettingsProxyEnabled]}" IsChecked="{Binding EditProxyEnabled, Mode=TwoWay}"
                                           Style="{StaticResource DarkCheckBox}" Margin="0,0,0,14"/>
                                 <TextBlock Text="{Binding Loc[SettingsProxyUrl]}" Style="{StaticResource FieldLabel}"/>
-                                <TextBox Text="{Binding EditProxyUrl, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldBox}" Margin="0,0,0,14"/>
-                                <Grid Margin="0,0,0,14">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="14"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0">
-                                        <TextBlock Text="{Binding Loc[SettingsProxyUsername]}" Style="{StaticResource FieldLabel}"/>
-                                        <TextBox Text="{Binding EditProxyUsername, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldBox}"/>
+                                <TextBox Text="{Binding EditProxyUrl, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldBox}" Margin="0,0,0,12"/>
+                                <Expander Style="{StaticResource DarkExpander}" Header="{Binding Loc[SettingsProxyAdvanced]}"
+                                          IsExpanded="{Binding ShowAdvancedSettings, Mode=TwoWay}">
+                                    <StackPanel>
+                                        <Grid Margin="0,0,0,14">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="14"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock Text="{Binding Loc[SettingsProxyUsername]}" Style="{StaticResource FieldLabel}"/>
+                                                <TextBox Text="{Binding EditProxyUsername, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldBox}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2">
+                                                <TextBlock Text="{Binding Loc[SettingsProxyPassword]}" Style="{StaticResource FieldLabel}"/>
+                                                <TextBox Text="{Binding EditProxyPassword, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldBox}"/>
+                                            </StackPanel>
+                                        </Grid>
+                                        <TextBlock Text="{Binding Loc[SettingsProxyBypass]}" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox Text="{Binding EditProxyBypass, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldBox}"/>
                                     </StackPanel>
-                                    <StackPanel Grid.Column="2">
-                                        <TextBlock Text="{Binding Loc[SettingsProxyPassword]}" Style="{StaticResource FieldLabel}"/>
-                                        <TextBox Text="{Binding EditProxyPassword, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldBox}"/>
-                                    </StackPanel>
-                                </Grid>
-                                <TextBlock Text="{Binding Loc[SettingsProxyBypass]}" Style="{StaticResource FieldLabel}"/>
-                                <TextBox Text="{Binding EditProxyBypass, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldBox}"/>
+                                </Expander>
                             </StackPanel>
                         </Border>
 
                         <Border Style="{StaticResource Card}" Padding="18" Margin="0,0,0,14">
                             <StackPanel>
                                 <TextBlock Text="{Binding Loc[SettingsSectionEgress]}" Style="{StaticResource SectionTitle}"/>
-                                <TextBlock Text="{Binding Loc[SettingsEgressHint]}" TextWrapping="Wrap" FontSize="12.5"
+                                <TextBlock Text="{Binding Loc[SettingsEgressIntro]}" TextWrapping="Wrap" FontSize="12.5"
                                            Foreground="{StaticResource MutedBrush}" Margin="0,0,0,12"/>
                                 <CheckBox Content="{Binding Loc[SettingsEgressEnabled]}" IsChecked="{Binding EditEgressEnabled, Mode=TwoWay}"
                                           Style="{StaticResource DarkCheckBox}" Margin="0,0,0,14"/>
-                                <TextBlock Text="{Binding Loc[SettingsEgressPort]}" Style="{StaticResource FieldLabel}"/>
-                                <TextBox Text="{Binding EditEgressPort, UpdateSourceTrigger=PropertyChanged}"
-                                         Style="{StaticResource FieldBox}" Width="160" HorizontalAlignment="Left"/>
-                                <TextBlock Text="{Binding Loc[SettingsEgressProxies]}" Style="{StaticResource FieldLabel}" Margin="0,14,0,6"/>
-                                <TextBox Text="{Binding EditEgressProxies, UpdateSourceTrigger=PropertyChanged}"
-                                         Style="{StaticResource FieldBox}" Height="96" AcceptsReturn="True"
-                                         TextWrapping="NoWrap" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top"/>
-                                <TextBlock Text="{Binding Loc[SettingsEgressProxyListUrls]}" Style="{StaticResource FieldLabel}" Margin="0,14,0,6"/>
-                                <TextBox Text="{Binding EditEgressProxyListUrls, UpdateSourceTrigger=PropertyChanged}"
-                                         Style="{StaticResource FieldBox}" Height="64" AcceptsReturn="True"
-                                         TextWrapping="NoWrap" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top"/>
-                                <Grid Margin="0,14,0,0">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="14"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0">
-                                        <TextBlock Text="{Binding Loc[SettingsEgressTorSocks]}" Style="{StaticResource FieldLabel}"/>
-                                        <TextBox Text="{Binding EditEgressTorSocks, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldBox}"/>
-                                    </StackPanel>
-                                    <StackPanel Grid.Column="2">
-                                        <TextBlock Text="{Binding Loc[SettingsEgressWarpSocks]}" Style="{StaticResource FieldLabel}"/>
-                                        <TextBox Text="{Binding EditEgressWarpSocks, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldBox}"/>
-                                    </StackPanel>
-                                </Grid>
-                                <TextBlock Text="{Binding Loc[SettingsEgressWarpCommand]}" Style="{StaticResource FieldLabel}" Margin="0,12,0,6"/>
-                                <TextBox Text="{Binding EditEgressWarpCommand, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldBox}"/>
-                                <CheckBox Content="{Binding Loc[SettingsEgressAutoRotate]}" IsChecked="{Binding EditEgressAutoRotate, Mode=TwoWay}"
-                                          Style="{StaticResource DarkCheckBox}" Margin="0,14,0,0"/>
-                                <CheckBox Content="{Binding Loc[SettingsEgressAutoContinue]}" IsChecked="{Binding EditEgressAutoContinue, Mode=TwoWay}"
-                                          Style="{StaticResource DarkCheckBox}" Margin="0,8,0,0"/>
                                 <CheckBox Content="{Binding Loc[SettingsEgressPhoneEnabled]}" IsChecked="{Binding EditEgressPhoneEnabled, Mode=TwoWay}"
-                                          Style="{StaticResource DarkCheckBox}" Margin="0,14,0,6"/>
-                                <TextBlock Text="{Binding Loc[SettingsEgressPhoneHint]}" TextWrapping="Wrap" FontSize="11.5"
-                                           Foreground="{StaticResource MutedBrush}" Margin="0,0,0,8"/>
-                                <Grid Margin="0,0,0,0">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="14"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0">
-                                        <TextBlock Text="{Binding Loc[SettingsEgressPhoneAdb]}" Style="{StaticResource FieldLabel}"/>
-                                        <TextBox Text="{Binding EditEgressPhoneAdbPath, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldBox}"/>
+                                          Style="{StaticResource DarkCheckBox}" Margin="0,0,0,6"/>
+                                <TextBlock Text="{Binding Loc[SettingsEgressPhoneHint]}" TextWrapping="Wrap" FontSize="12"
+                                           Foreground="{StaticResource MutedBrush}" Margin="0,0,0,10"/>
+                                <StackPanel Visibility="{Binding EditEgressPhoneEnabled, Converter={StaticResource BoolVis}}" Margin="0,0,0,12">
+                                    <Grid Margin="0,0,0,12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="14"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="{Binding Loc[SettingsEgressPhoneAdb]}" Style="{StaticResource FieldLabel}" TextWrapping="Wrap"/>
+                                            <TextBox Text="{Binding EditEgressPhoneAdbPath, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldBox}"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="{Binding Loc[SettingsEgressPhoneSerial]}" Style="{StaticResource FieldLabel}" TextWrapping="Wrap"/>
+                                            <TextBox Text="{Binding EditEgressPhoneSerial, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldBox}"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <StackPanel HorizontalAlignment="Left" Width="300" Margin="0,0,0,8">
+                                        <TextBlock Text="{Binding Loc[SettingsEgressPhoneDailyLimit]}" Style="{StaticResource FieldLabel}" TextWrapping="Wrap"/>
+                                        <TextBox Text="{Binding EditEgressPhoneDailyLimitMb, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldBox}"/>
                                     </StackPanel>
-                                    <StackPanel Grid.Column="2">
-                                        <TextBlock Text="{Binding Loc[SettingsEgressPhoneSerial]}" Style="{StaticResource FieldLabel}"/>
-                                        <TextBox Text="{Binding EditEgressPhoneSerial, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldBox}"/>
-                                    </StackPanel>
-                                </Grid>
-                                <Grid Margin="0,10,0,0">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="14"/>
-                                        <ColumnDefinition Width="120"/>
-                                        <ColumnDefinition Width="14"/>
-                                        <ColumnDefinition Width="120"/>
-                                    </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0">
-                                        <TextBlock Text="{Binding Loc[SettingsEgressPhoneLocalIp]}" Style="{StaticResource FieldLabel}"/>
-                                        <TextBox Text="{Binding EditEgressPhoneLocalIp, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldBox}"/>
-                                    </StackPanel>
-                                    <StackPanel Grid.Column="2">
-                                        <TextBlock Text="{Binding Loc[SettingsEgressPhoneOffline]}" Style="{StaticResource FieldLabel}"/>
-                                        <TextBox Text="{Binding EditEgressPhoneOfflineSeconds, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldBox}"/>
-                                    </StackPanel>
-                                    <StackPanel Grid.Column="4">
-                                        <TextBlock Text="{Binding Loc[SettingsEgressPhoneTimeout]}" Style="{StaticResource FieldLabel}"/>
-                                        <TextBox Text="{Binding EditEgressPhoneOnlineTimeoutSeconds, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldBox}"/>
-                                    </StackPanel>
-                                </Grid>
-                                <StackPanel Margin="0,10,0,0" HorizontalAlignment="Left" Width="260">
-                                    <TextBlock Text="{Binding Loc[SettingsEgressPhoneDailyLimit]}" Style="{StaticResource FieldLabel}"/>
-                                    <TextBox Text="{Binding EditEgressPhoneDailyLimitMb, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldBox}"/>
+                                    <Expander Style="{StaticResource DarkExpander}" Header="{Binding Loc[SettingsEgressPhoneAdvanced]}">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Loc[SettingsEgressPhoneLocalIp]}" Style="{StaticResource FieldLabel}" TextWrapping="Wrap"/>
+                                            <TextBox Text="{Binding EditEgressPhoneLocalIp, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldBox}" Margin="0,0,0,12"/>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="14"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel Grid.Column="0">
+                                                    <TextBlock Text="{Binding Loc[SettingsEgressPhoneOffline]}" Style="{StaticResource FieldLabel}" TextWrapping="Wrap"/>
+                                                    <TextBox Text="{Binding EditEgressPhoneOfflineSeconds, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldBox}"/>
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="2">
+                                                    <TextBlock Text="{Binding Loc[SettingsEgressPhoneTimeout]}" Style="{StaticResource FieldLabel}" TextWrapping="Wrap"/>
+                                                    <TextBox Text="{Binding EditEgressPhoneOnlineTimeoutSeconds, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldBox}"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </StackPanel>
+                                    </Expander>
                                 </StackPanel>
-                                <CheckBox Content="{Binding Loc[SettingsEgressPreferWired]}" IsChecked="{Binding EditEgressPreferWiredForSystem, Mode=TwoWay}"
-                                          Style="{StaticResource DarkCheckBox}" Margin="0,14,0,4"/>
-                                <TextBlock Text="{Binding Loc[SettingsEgressPreferWiredHint]}" TextWrapping="Wrap" FontSize="11.5"
-                                           Foreground="{StaticResource MutedBrush}" Margin="0,0,0,8"/>
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="260"/>
-                                        <ColumnDefinition Width="14"/>
-                                        <ColumnDefinition Width="260"/>
-                                    </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0">
-                                        <TextBlock Text="{Binding Loc[SettingsEgressPhoneAdapterMetric]}" Style="{StaticResource FieldLabel}"/>
-                                        <TextBox Text="{Binding EditEgressPhoneInterfaceMetric, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldBox}"/>
-                                    </StackPanel>
-                                    <StackPanel Grid.Column="2">
-                                        <TextBlock Text="{Binding Loc[SettingsEgressHealthCheck]}" Style="{StaticResource FieldLabel}"/>
-                                        <TextBox Text="{Binding EditEgressHealthCheckSeconds, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldBox}"/>
-                                    </StackPanel>
-                                </Grid>
-                                <TextBlock Text="{Binding Loc[SettingsEgressExitOrder]}" Style="{StaticResource FieldLabel}" Margin="0,12,0,6"/>
-                                <TextBox Text="{Binding EditEgressExitOrder, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldBox}"/>
-                                <TextBlock Text="{Binding Loc[SettingsEgressExitOrderHint]}" TextWrapping="Wrap" FontSize="11.5"
-                                           Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0"/>
-                                <TextBlock Text="{Binding Loc[EgressStatusTitle]}" Style="{StaticResource FieldLabel}" Margin="0,16,0,6"/>
-                                <TextBlock Text="{Binding EgressStatusText}" TextWrapping="Wrap" FontSize="13" Margin="0,0,0,10"/>
+
+                                <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,2,0,12"/>
+
+                                <TextBlock Text="{Binding Loc[EgressStatusTitle]}" Style="{StaticResource FieldLabel}"/>
+                                <TextBlock Text="{Binding EgressStatusText}" TextWrapping="Wrap" FontSize="13" Margin="0,0,0,8"/>
                                 <TextBlock Text="{Binding EgressPhoneTrafficText}" TextWrapping="Wrap" FontSize="12.5"
-                                           Foreground="{StaticResource MutedBrush}" Margin="0,0,0,10"
+                                           Foreground="{StaticResource MutedBrush}" Margin="0,0,0,8"
                                            Visibility="{Binding ShowEgressPhoneTraffic, Converter={StaticResource BoolVis}}"/>
-                                <WrapPanel>
+                                <WrapPanel Margin="0,0,0,4">
                                     <Button Content="{Binding Loc[EgressRotate]}" Command="{Binding RotateEgressCommand}"
-                                            Style="{StaticResource AccentButton}" Margin="0,0,8,8"
+                                            Style="{StaticResource AccentButton}" Margin="0,0,8,8" Height="36"
                                             Visibility="{Binding ShowRotateEgress, Converter={StaticResource BoolVis}}"/>
                                     <Button Content="{Binding Loc[EgressRefresh]}" Command="{Binding RefreshEgressCommand}"
-                                            Style="{StaticResource CardButton}" Margin="0,0,8,8"/>
+                                            Style="{StaticResource CardButton}" Margin="0,0,8,8" Height="36"/>
                                 </WrapPanel>
                                 <TextBlock Text="{Binding EgressEventsText}" TextWrapping="Wrap" FontSize="12"
-                                           Foreground="{StaticResource MutedBrush}" MaxHeight="120"/>
-                            </StackPanel>
-                        </Border>
+                                           Foreground="{StaticResource MutedBrush}" MaxHeight="120" Margin="0,0,0,8"/>
 
-                        <Border Style="{StaticResource Card}" Padding="18" Margin="0,0,0,14">
-                            <StackPanel>
-                                <TextBlock Text="{Binding Loc[SettingsSectionDeepSeek]}" Style="{StaticResource SectionTitle}"/>
-                                <TextBlock Text="{Binding Loc[SettingsOwnApiPort]}" Style="{StaticResource FieldLabel}"/>
-                                <TextBox Text="{Binding EditOwnApiPort, UpdateSourceTrigger=PropertyChanged}"
-                                         Style="{StaticResource FieldBox}" Width="160" HorizontalAlignment="Left"/>
+                                <Expander Style="{StaticResource DarkExpander}" Header="{Binding Loc[SettingsEgressAdvanced]}"
+                                          IsExpanded="{Binding ShowAdvancedSettings, Mode=TwoWay}">
+                                    <StackPanel>
+                                        <StackPanel HorizontalAlignment="Left" Width="200" Margin="0,0,0,12">
+                                            <TextBlock Text="{Binding Loc[SettingsEgressPort]}" Style="{StaticResource FieldLabel}" TextWrapping="Wrap"/>
+                                            <TextBox Text="{Binding EditEgressPort, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldBox}"/>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding Loc[SettingsEgressProxies]}" Style="{StaticResource FieldLabel}" TextWrapping="Wrap"/>
+                                        <TextBox Text="{Binding EditEgressProxies, UpdateSourceTrigger=PropertyChanged}"
+                                                 Style="{StaticResource FieldBox}" Height="84" AcceptsReturn="True"
+                                                 TextWrapping="NoWrap" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top" Margin="0,0,0,12"/>
+                                        <TextBlock Text="{Binding Loc[SettingsEgressProxyListUrls]}" Style="{StaticResource FieldLabel}" TextWrapping="Wrap"/>
+                                        <TextBox Text="{Binding EditEgressProxyListUrls, UpdateSourceTrigger=PropertyChanged}"
+                                                 Style="{StaticResource FieldBox}" Height="60" AcceptsReturn="True"
+                                                 TextWrapping="NoWrap" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top" Margin="0,0,0,12"/>
+                                        <Grid Margin="0,0,0,12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="14"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock Text="{Binding Loc[SettingsEgressTorSocks]}" Style="{StaticResource FieldLabel}" TextWrapping="Wrap"/>
+                                                <TextBox Text="{Binding EditEgressTorSocks, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldBox}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2">
+                                                <TextBlock Text="{Binding Loc[SettingsEgressWarpSocks]}" Style="{StaticResource FieldLabel}" TextWrapping="Wrap"/>
+                                                <TextBox Text="{Binding EditEgressWarpSocks, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldBox}"/>
+                                            </StackPanel>
+                                        </Grid>
+                                        <TextBlock Text="{Binding Loc[SettingsEgressWarpCommand]}" Style="{StaticResource FieldLabel}" TextWrapping="Wrap"/>
+                                        <TextBox Text="{Binding EditEgressWarpCommand, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldBox}" Margin="0,0,0,12"/>
+                                        <CheckBox Content="{Binding Loc[SettingsEgressAutoRotate]}" IsChecked="{Binding EditEgressAutoRotate, Mode=TwoWay}"
+                                                  Style="{StaticResource DarkCheckBox}" Margin="0,0,0,8"/>
+                                        <CheckBox Content="{Binding Loc[SettingsEgressAutoContinue]}" IsChecked="{Binding EditEgressAutoContinue, Mode=TwoWay}"
+                                                  Style="{StaticResource DarkCheckBox}" Margin="0,0,0,12"/>
+                                        <CheckBox Content="{Binding Loc[SettingsEgressPreferWired]}" IsChecked="{Binding EditEgressPreferWiredForSystem, Mode=TwoWay}"
+                                                  Style="{StaticResource DarkCheckBox}" Margin="0,0,0,4"/>
+                                        <TextBlock Text="{Binding Loc[SettingsEgressPreferWiredHint]}" TextWrapping="Wrap" FontSize="12"
+                                                   Foreground="{StaticResource MutedBrush}" Margin="0,0,0,12"/>
+                                        <Grid Margin="0,0,0,12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="14"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock Text="{Binding Loc[SettingsEgressPhoneAdapterMetric]}" Style="{StaticResource FieldLabel}" TextWrapping="Wrap"/>
+                                                <TextBox Text="{Binding EditEgressPhoneInterfaceMetric, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldBox}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2">
+                                                <TextBlock Text="{Binding Loc[SettingsEgressHealthCheck]}" Style="{StaticResource FieldLabel}" TextWrapping="Wrap"/>
+                                                <TextBox Text="{Binding EditEgressHealthCheckSeconds, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldBox}"/>
+                                            </StackPanel>
+                                        </Grid>
+                                        <TextBlock Text="{Binding Loc[SettingsEgressExitOrder]}" Style="{StaticResource FieldLabel}" TextWrapping="Wrap"/>
+                                        <TextBox Text="{Binding EditEgressExitOrder, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource FieldBox}"/>
+                                        <TextBlock Text="{Binding Loc[SettingsEgressExitOrderHint]}" TextWrapping="Wrap" FontSize="12"
+                                                   Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0"/>
+                                    </StackPanel>
+                                </Expander>
                             </StackPanel>
                         </Border>
 

@@ -11,7 +11,8 @@ public sealed class ProcessRunner : IProcessRunner
         IReadOnlyList<string> arguments,
         TimeSpan timeout,
         CancellationToken cancellationToken = default,
-        string? stdin = null)
+        string? stdin = null,
+        string? workingDirectory = null)
     {
         var psi = new ProcessStartInfo
         {
@@ -24,6 +25,8 @@ public sealed class ProcessRunner : IProcessRunner
             StandardOutputEncoding = Encoding.UTF8,
             StandardErrorEncoding = Encoding.UTF8
         };
+        if (!string.IsNullOrWhiteSpace(workingDirectory))
+            psi.WorkingDirectory = workingDirectory;
         foreach (var arg in arguments)
             psi.ArgumentList.Add(arg);
         if (fileName.EndsWith("docker.exe", StringComparison.OrdinalIgnoreCase))

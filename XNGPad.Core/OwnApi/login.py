@@ -113,11 +113,15 @@ def cmd_login(profile: dict) -> int:
             deadline = time.time() + LOGIN_WAIT_S
             while time.time() < deadline:
                 try:
+                    if page.is_closed():
+                        print("Браузер закрыт до завершения входа.")
+                        return 1
                     if await page.query_selector("textarea"):
-                        print("Маркер входа найден (textarea). Сессия сохранена в профиле.")
+                        print("вход выполнен (textarea). Куки сохранены в профиль.")
                         return 0
                 except Exception:
-                    pass
+                    print("Браузер закрыт до завершения входа.")
+                    return 1
                 await asyncio.sleep(2)
             print("Таймаут: вход не подтверждён.")
             return 1

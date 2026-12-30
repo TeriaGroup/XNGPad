@@ -9,7 +9,8 @@ public interface IProcessRunner
         IReadOnlyList<string> arguments,
         TimeSpan timeout,
         CancellationToken cancellationToken = default,
-        string? stdin = null);
+        string? stdin = null,
+        string? workingDirectory = null);
 
     void StartDetached(string fileName);
 }

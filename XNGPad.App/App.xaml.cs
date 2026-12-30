@@ -10,6 +10,28 @@ namespace XNGPad.App;
 
 public partial class App : Application
 {
+    private void TitleBarMinimize_Click(object sender, RoutedEventArgs e)
+    {
+        if (Window.GetWindow((DependencyObject)sender) is { } window)
+            window.WindowState = WindowState.Minimized;
+    }
+
+    private void TitleBarMaximize_Click(object sender, RoutedEventArgs e)
+    {
+        if (Window.GetWindow((DependencyObject)sender) is not { } window)
+            return;
+        if (window.ResizeMode is not (ResizeMode.CanResize or ResizeMode.CanResizeWithGrip))
+            return;
+        window.WindowState = window.WindowState == WindowState.Maximized
+            ? WindowState.Normal
+            : WindowState.Maximized;
+    }
+
+    private void TitleBarClose_Click(object sender, RoutedEventArgs e)
+    {
+        Window.GetWindow((DependencyObject)sender)?.Close();
+    }
+
     protected override async void OnStartup(StartupEventArgs e)
     {
         EventManager.RegisterClassHandler(

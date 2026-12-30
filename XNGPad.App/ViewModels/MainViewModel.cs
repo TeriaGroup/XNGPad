@@ -143,7 +143,10 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] private string deepSeekStatusText = "";
     [ObservableProperty] private string deepSeekLevel = "mute";
     [ObservableProperty] private string pythonInstallStatus = "";
+    [ObservableProperty] private string pythonInstallLevel = "mute";
     [ObservableProperty] private string deepSeekInstallStatus = "";
+    [ObservableProperty] private string deepSeekInstallLevel = "mute";
+    private string _installingComponent = "";
     [ObservableProperty] private bool showInstallDeepSeek = true;
     [ObservableProperty] private bool showStartDeepSeek;
     [ObservableProperty] private bool showStopDeepSeek;
@@ -153,16 +156,23 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] private bool autoStartOpenCode;
     [ObservableProperty] private bool isInstallOpen;
     [ObservableProperty] private string nodeInstallStatus = "";
+    [ObservableProperty] private string nodeInstallLevel = "mute";
     [ObservableProperty] private string dockerInstallStatus = "";
+    [ObservableProperty] private string dockerInstallLevel = "mute";
     [ObservableProperty] private string openCodeInstallStatus = "";
+    [ObservableProperty] private string openCodeInstallLevel = "mute";
     [ObservableProperty] private bool showInstallNode;
     [ObservableProperty] private bool showInstallDocker;
     [ObservableProperty] private bool showInstallOpenCode;
     [ObservableProperty] private bool showInstallMatlabMcp;
     [ObservableProperty] private bool showInstallMathcadMcp;
     [ObservableProperty] private string matlabInstallStatus = "";
+    [ObservableProperty] private string matlabInstallLevel = "mute";
     [ObservableProperty] private string matlabMcpInstallStatus = "";
+    [ObservableProperty] private string matlabMcpInstallLevel = "mute";
     [ObservableProperty] private string mathcadMcpInstallStatus = "";
+    [ObservableProperty] private string mathcadMcpInstallLevel = "mute";
+    [ObservableProperty] private bool showAdvancedSettings;
 
     public bool IsHome => !IsSettingsOpen;
 
@@ -817,6 +827,8 @@ public partial class MainViewModel : ObservableObject
             RefreshInstallStatus();
 
         _ = FillRuHintsAsync(Lifetime.Token, TimeSpan.FromSeconds(25));
+        Banner = "";
+        BannerLevel = "info";
         IsInstallOpen = true;
         _dialogs.ShowInstall();
         IsInstallOpen = false;
@@ -832,10 +844,9 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanRun))]
     private async Task InstallNodeAsync()
     {
-        await RunBusyAsync("BusyInstallingNode", async ct =>
+        await RunInstallAsync("node", "BusyInstallingNode", async ct =>
         {
             await _install.InstallNodeAsync(ct);
-            RefreshInstallStatus();
             Banner = Loc.Get("InstallNodeOk");
             BannerLevel = "ok";
         });
@@ -844,10 +855,9 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanRun))]
     private async Task InstallDockerAsync()
     {
-        await RunBusyAsync("BusyInstallingDocker", async ct =>
+        await RunInstallAsync("docker", "BusyInstallingDocker", async ct =>
         {
             await _install.InstallDockerAsync(ct);
-            RefreshInstallStatus();
             Banner = Loc.Get("InstallDockerOk");
             BannerLevel = "ok";
         });
@@ -871,10 +881,9 @@ public partial class MainViewModel : ObservableObject
             return;
         }
 
-        await RunBusyAsync("BusyInstallingMatlabMcp", async ct =>
+        await RunInstallAsync("matlabmcp", "BusyInstallingMatlabMcp", async ct =>
         {
             await _install.InstallMatlabMcpAsync(_settings.MatlabInstallDir, ct);
-            RefreshInstallStatus();
             Banner = Loc.Get("InstallMatlabMcpOk");
             BannerLevel = "ok";
         });
@@ -927,10 +936,9 @@ public partial class MainViewModel : ObservableObject
             return;
         }
 
-        await RunBusyAsync("BusyInstallingMathcadMcp", async ct =>
+        await RunInstallAsync("mathcadmcp", "BusyInstallingMathcadMcp", async ct =>
         {
             await _install.EnsureMathcadMcpAsync(ct);
-            RefreshInstallStatus();
             Banner = Loc.Get("InstallMathcadMcpOk");
             BannerLevel = "ok";
         });
@@ -939,10 +947,9 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanRun))]
     private async Task InstallOpenCodeAsync()
     {
-        await RunBusyAsync("BusyInstallingOpenCode", async ct =>
+        await RunInstallAsync("opencode", "BusyInstallingOpenCode", async ct =>
         {
             await _install.InstallOpenCodeAsync(ct);
-            RefreshInstallStatus();
             Banner = Loc.Get("InstallOpenCodeOk");
             BannerLevel = "ok";
         });
@@ -951,7 +958,7 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanInstall))]
     private async Task InstallDeepSeekAsync()
     {
-        await RunBusyAsync("BusyInstallingDeepSeek", async ct =>
+        await RunInstallAsync("deepseek", "BusyInstallingDeepSeek", async ct =>
         {
             var progress = new Progress<string>(key => BusyText = Loc.Get(key));
             await _deepseek.EnsureDeployedAsync(_settings, progress, ct);
@@ -966,7 +973,7 @@ public partial class MainViewModel : ObservableObject
             catch (XNGPadException)
             {
                 BusyText = Loc.Get("BusyOwnApiLogin");
-                await _deepseek.LoginAsync(_settings, ct);
+                await LoginDeepSeekCoreAsync(ct);
                 await _deepseek.StartAsync(_settings, progress, ct);
             }
 
@@ -983,7 +990,7 @@ public partial class MainViewModel : ObservableObject
         await RunBusyAsync("BusyOwnApiLogin", async ct =>
         {
             var progress = new Progress<string>(key => BusyText = Loc.Get(key));
-            await _deepseek.LoginAsync(_settings, ct);
+            await LoginDeepSeekCoreAsync(ct);
             await _deepseek.StartAsync(_settings, progress, ct);
             var path = _opencode.ResolvePath(_settings.OpenCodeConfigPath);
             _deepseek.ConnectProvider(_settings, _opencode, path);
@@ -992,6 +999,111 @@ public partial class MainViewModel : ObservableObject
             Banner = Loc.Get("InstallDeepSeekOk");
             BannerLevel = "ok";
         });
+    }
+
+    /// <summary>
+    /// Opens the DeepSeek sign-in browser and waits for the user to log in.
+    /// The bridge is stopped by LoginAsync, so the profile is free; a failed
+    /// or cancelled sign-in is reported instead of silently ignored.
+    /// </summary>
+    private async Task LoginDeepSeekCoreAsync(CancellationToken ct)
+    {
+        var result = await _deepseek.LoginAsync(_settings, ct);
+        if (!result.Success)
+            throw new XNGPadException("ErrorOwnApiLogin") { Detail = DockerError.ShortMessage(result.Combined) };
+    }
+
+    /// <summary>
+    /// Runs a component installation with a visible "installing" status on the
+    /// component chip; the real status is restored when the command finishes
+    /// (successfully or not).
+    /// </summary>
+    private async Task RunInstallAsync(string component, string busyKey, Func<CancellationToken, Task> action)
+    {
+        _installingComponent = component;
+        if (component == "deepseek")
+        {
+            SetInstallState("python", Loc.Get("StatusInstalling"), "busy");
+            SetInstallState("deepseek", Loc.Get("StatusInstalling"), "busy");
+        }
+        else if (component == "opencode")
+        {
+            SetInstallState("opencode", Loc.Get("StatusInstalling"), "busy");
+            SetInstallState("node", Loc.Get("StatusInstalling"), "busy");
+        }
+        else
+        {
+            SetInstallState(component, Loc.Get("StatusInstalling"), "busy");
+        }
+
+        try
+        {
+            await RunBusyAsync(busyKey, action);
+        }
+        finally
+        {
+            _installingComponent = "";
+            try
+            {
+                RefreshInstallStatus();
+            }
+            catch
+            {
+            }
+        }
+    }
+
+    private void SetInstallState(string component, string status, string level)
+    {
+        switch (component)
+        {
+            case "node":
+                NodeInstallStatus = status;
+                NodeInstallLevel = level;
+                break;
+            case "docker":
+                DockerInstallStatus = status;
+                DockerInstallLevel = level;
+                break;
+            case "opencode":
+                OpenCodeInstallStatus = status;
+                OpenCodeInstallLevel = level;
+                break;
+            case "python":
+                PythonInstallStatus = status;
+                PythonInstallLevel = level;
+                break;
+            case "deepseek":
+                DeepSeekInstallStatus = status;
+                DeepSeekInstallLevel = level;
+                break;
+            case "matlab":
+                MatlabInstallStatus = status;
+                MatlabInstallLevel = level;
+                break;
+            case "matlabmcp":
+                MatlabMcpInstallStatus = status;
+                MatlabMcpInstallLevel = level;
+                break;
+            case "mathcadmcp":
+                MathcadMcpInstallStatus = status;
+                MathcadMcpInstallLevel = level;
+                break;
+        }
+    }
+
+    [RelayCommand]
+    private void CheckAgain()
+    {
+        RefreshInstallStatus();
+        Banner = Loc.Get("StatusesUpdated");
+        BannerLevel = "ok";
+    }
+
+    [RelayCommand]
+    private void OpenGuide()
+    {
+        _dialogs.ShowGuide(Loc.Get("GuideTitle"), Loc.Get("GuideBody"), null);
     }
 
     [RelayCommand(CanExecute = nameof(CanRun))]
@@ -1526,17 +1638,27 @@ public partial class MainViewModel : ObservableObject
         var dsPath = _opencode.ResolvePath(_settings.OpenCodeConfigPath);
         var deepSeekConnected = _opencode.HasDeepSeekProvider(dsPath);
         PythonInstallStatus = Loc.Get(pythonOk ? "StatusInstalled" : "StatusMissing");
+        PythonInstallLevel = pythonOk ? "ok" : "mute";
         DeepSeekInstallStatus = Loc.Get(deepSeekOk ? "StatusInstalled" : "StatusMissing");
+        DeepSeekInstallLevel = deepSeekOk ? "ok" : "mute";
         ShowInstallDeepSeek = !deepSeekOk || !deepSeekConnected;
         var matlabOk = _install.IsMatlabInstalled(_settings.MatlabInstallDir);
         var matlabMcpOk = _install.IsMatlabMcpInstalled();
         var mathcadMcpOk = _install.IsMathcadMcpInstalled();
         NodeInstallStatus = Loc.Get(nodeOk ? "StatusInstalled" : "StatusMissing");
+        NodeInstallLevel = nodeOk ? "ok" : "mute";
         DockerInstallStatus = Loc.Get(dockerOk ? "StatusInstalled" : "StatusMissing");
+        DockerInstallLevel = dockerOk ? "ok" : "mute";
         OpenCodeInstallStatus = Loc.Get(ocOk ? "StatusInstalled" : "StatusMissing");
+        OpenCodeInstallLevel = ocOk ? "ok" : "mute";
         MatlabInstallStatus = Loc.Get(matlabOk ? "StatusInstalled" : "StatusMissing");
+        MatlabInstallLevel = matlabOk ? "ok" : "mute";
         MatlabMcpInstallStatus = Loc.Get(matlabMcpOk ? "StatusInstalled" : "StatusMissing");
+        MatlabMcpInstallLevel = matlabMcpOk ? "ok" : "mute";
         MathcadMcpInstallStatus = Loc.Get(mathcadMcpOk ? "StatusInstalled" : "StatusMissing");
+        MathcadMcpInstallLevel = mathcadMcpOk ? "ok" : "mute";
+        if (!string.IsNullOrEmpty(_installingComponent))
+            SetInstallState(_installingComponent, Loc.Get("StatusInstalling"), "busy");
         ShowInstallNode = !nodeOk;
         ShowInstallDocker = !dockerOk;
         ShowInstallOpenCode = !ocOk;

@@ -133,7 +133,7 @@
     <value>Install</value>
   </data>
   <data name="InstallHint" xml:space="preserve">
-    <value>Install Node, Docker, OpenCode, and MCP here. Docker will ask Windows for permission.</value>
+    <value>Install Node.js, Docker, OpenCode, DeepSeek and MCP here. Installed means the component is ready; Not installed can be set up with a button. Installation runs in the background, one component at a time.</value>
   </data>
   <data name="InstallNode" xml:space="preserve">
     <value>Install Node.js</value>
@@ -1084,10 +1084,10 @@ The server is remote. OpenCode rejects its tuple schema, so I send it through a 
     <value>Creating Python environment…</value>
   </data>
   <data name="BusyOwnApiDeps" xml:space="preserve">
-    <value>Installing DeepSeek bridge dependencies…</value>
+    <value>Installing DeepSeek bridge dependencies (1-2 minutes)...</value>
   </data>
   <data name="BusyOwnApiBrowser" xml:space="preserve">
-    <value>Downloading browser for DeepSeek…</value>
+    <value>Downloading the DeepSeek browser: Chromium ~150 MB, 1-3 minutes...</value>
   </data>
   <data name="BusyOwnApiLogin" xml:space="preserve">
     <value>Waiting for DeepSeek sign-in in the browser…</value>
@@ -1109,6 +1109,9 @@ The server is remote. OpenCode rejects its tuple schema, so I send it through a 
   </data>
   <data name="ErrorOwnApiBrowser" xml:space="preserve">
     <value>Could not download the browser for DeepSeek.</value>
+  </data>
+  <data name="ErrorOwnApiLogin" xml:space="preserve">
+    <value>DeepSeek sign-in was not completed. Click &quot;Sign in to DeepSeek&quot; and log in in the browser window that opens.</value>
   </data>
   <data name="ErrorOwnApiStart" xml:space="preserve">
     <value>DeepSeek bridge did not start. Check the log in %AppData%\XNGPad\logs\ownapi.log.</value>
@@ -1352,5 +1355,85 @@ The server is remote. OpenCode rejects its tuple schema, so I send it through a 
   </data>
   <data name="AllStopped" xml:space="preserve">
     <value>All XNGPad components stopped</value>
+  </data>
+  <data name="StatusInstalling" xml:space="preserve">
+    <value>installing…</value>
+  </data>
+  <data name="InstallInProgress" xml:space="preserve">
+    <value>Installation in progress</value>
+  </data>
+  <data name="InstallBackgroundHint" xml:space="preserve">
+    <value>Installation runs in the background: you can close this window, XNGPad keeps working and shows the result here and on Overview. Do not start a second XNGPad while installing.</value>
+  </data>
+  <data name="NavGuide" xml:space="preserve">
+    <value>Guide</value>
+  </data>
+  <data name="GuideTitle" xml:space="preserve">
+    <value>XNGPad Guide</value>
+  </data>
+  <data name="GuideBody" xml:space="preserve">
+    <value>XNGPad controls OpenCode, SearXNG and DeepSeek. Services run only while XNGPad is open: close the window or press "Stop everything" and they are stopped.
+
+1. FIRST RUN
+• Overview shows service status and start buttons.
+• MCP catalog installs Node.js, Docker, OpenCode, DeepSeek and MCP servers. Installed means ready; Not installed can be set up with the button.
+• Installation runs in the background: you may minimize the window, progress is shown here and on the Overview page. Do not start a second XNGPad while installing.
+• Docker may ask to restart Windows after installation.
+
+2. DEEPSEEK (OwnApi)
+• Install DeepSeek sets up the Python bridge, dependencies and the Chromium browser (~150 MB, 1-3 minutes).
+• A DeepSeek browser window opens: sign in. The bridge then starts and shows running 127.0.0.1:8000.
+• If sign-in was not completed, click Sign in to DeepSeek again. The bridge stops while you sign in; this is expected.
+• The deepseek-free provider is connected to OpenCode automatically.
+
+3. SEARXNG
+• Docker Desktop is required. Enable SearXNG starts the container and adds it to OpenCode.
+
+4. EXITS AND LIMITS (IP rotation)
+• Enabled by the Exit rotation through local proxy checkbox.
+• Only OpenCode, OwnApi and MCP go through 127.0.0.1:41987. The system IP, browser and other apps stay unchanged.
+• Exits: phone (USB modem), WARP, Tor, own proxies and proxy lists. Order is set in Exit priority.
+• Phone: connect by USB, enable USB tethering and USB debugging. IP changes via airplane mode.
+• Auto-continue: after an IP change XNGPad resumes the interrupted OpenCode request.
+• Phone daily traffic limit, MB/day: 0 means no limit. 80% warns, 100% moves traffic off the phone.
+• If the phone disconnects or the limit is reached, traffic moves to the next exit in the list.
+
+5. SETTINGS
+• Proxy is a regular HTTP/SOCKS5 proxy for OpenCode and OwnApi (optional).
+• Exits and limits holds rotation, phone, limit and advanced Tor/WARP/list options.
+• Hidden auto-start registers Windows tasks that start services at logon.
+
+6. TROUBLESHOOTING
+• Logs: %AppData%\XNGPad\logs\ (ownapi.log, egress.log) and the Log button on Overview.
+• Settings: %AppData%\XNGPad\settings.json.
+• Check again in the install window re-reads component statuses.
+• Stop everything stops the egress proxy, DeepSeek bridge, WARP proxy and SearXNG.</value>
+  </data>
+  <data name="SettingsIntro" xml:space="preserve">
+    <value>Change paths, proxy and exit rotation here. If unsure what to fill in, open the guide: it explains every step.</value>
+  </data>
+  <data name="SettingsOpenGuide" xml:space="preserve">
+    <value>Open the guide</value>
+  </data>
+  <data name="SettingsProxyIntro" xml:space="preserve">
+    <value>The proxy is used only for OpenCode, OwnApi and MCP requests. Other apps and Windows use the normal connection.</value>
+  </data>
+  <data name="SettingsProxyAdvanced" xml:space="preserve">
+    <value>Username, password and bypass</value>
+  </data>
+  <data name="SettingsEgressIntro" xml:space="preserve">
+    <value>Exit rotation helps when DeepSeek or OpenCode rate-limits one IP. Only OpenCode, OwnApi and MCP traffic goes through the local proxy; the system, browser and other apps keep their normal connection.</value>
+  </data>
+  <data name="SettingsEgressPhoneAdvanced" xml:space="preserve">
+    <value>Phone fine-tuning</value>
+  </data>
+  <data name="SettingsEgressAdvanced" xml:space="preserve">
+    <value>Advanced: Tor, WARP, proxy lists, exit order</value>
+  </data>
+  <data name="SettingsOwnApiHint" xml:space="preserve">
+    <value>Local DeepSeek bridge: XNGPad starts it and connects it to OpenCode as the deepseek-free provider.</value>
+  </data>
+  <data name="StatusesUpdated" xml:space="preserve">
+    <value>Component statuses refreshed.</value>
   </data>
 </root>

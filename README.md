@@ -4,7 +4,7 @@ Windows-пульт для локального [SearXNG](https://docs.searxng.or
 
 A Windows remote for local [SearXNG](https://docs.searxng.org/) in Docker and MCP servers in [OpenCode](https://opencode.ai). No hand-editing JSON.
 
-Релиз: [v1.5.0](https://github.com/TeriaGroup/XNGPad/releases/tag/v1.5.0)
+Релиз: [v1.5.1](https://github.com/TeriaGroup/XNGPad/releases/tag/v1.5.1)
 
 ---
 
@@ -31,6 +31,11 @@ XNGPad сам не ищет в интернете. Он:
 - MATLAB MCP ставится в уже установленный MATLAB. Сам MATLAB пад не качает
 - Mathcad Prime 12 MCP открывает листы через штатный COM
 - Mermaid пад ставит сам, без сломанного `npx`: сервер и браузер для схем
+- заголовок окна рисуется в цвет сайдбара с собственными кнопками свернуть/развернуть/закрыть
+- встроенный **Гайд** (кнопка в сайдбаре, в окне установки и в настройках): первый запуск, установка, DeepSeek, SearXNG, выход и лимиты, телефон, ошибки и где лежат логи/настройки
+- в окне **Установка** цветные статусы компонентов, подпись «ставится…» во время установки, карточка прогресса с пояснением о фоновой установке и кнопка «Проверить снова»
+- в **Настройках** подписи не обрезаются, у разделов есть краткое пояснение, а тонкая настройка Tor/WARP/телефона/списков прокси убрана под «Дополнительно»
+- вход в DeepSeek открывает браузер с профилем OwnApi, останавливая мост на время входа; если закрыть браузер без входа, ожидание сразу завершается ошибкой
 - UI на русском и английском; описания с Registry в русском режиме переводятся
 
 Docker внутрь себя не встраивает и молча не ставит. SearXNG слушает только localhost.
@@ -42,7 +47,7 @@ Docker внутрь себя не встраивает и молча не ста
 3. **Включить SearXNG**. Первый раз качает образ.
 4. **Открыть SearXNG** — в браузере должен открыться поиск.
 5. **Установка** — Node.js, OpenCode, Python 3.12 и каталог MCP. Поиск и фильтр справа. Добавь нужные серверы.
-6. **Установить DeepSeek** — XNGPad сам развернёт мост, поставит зависимости и откроет браузер для входа. После входа провайдер `deepseek-free` появится в OpenCode. Кнопка **Войти в DeepSeek** обновляет сессию, **Запустить/Остановить DeepSeek** управляет мостом.
+6. **Установить DeepSeek** — XNGPad сам развернёт мост, поставит зависимости и откроет браузер для входа (Chromium ~150 МБ, 1–3 минуты). Войди в аккаунт DeepSeek в открывшемся окне — после входа мост запустится, а провайдер `deepseek-free` появится в OpenCode. Кнопка **Войти в DeepSeek** обновляет сессию (останавливает мост на время входа; если окно закрыть без входа, можно нажать кнопку ещё раз), **Запустить/Остановить DeepSeek** управляет мостом. Если непонятно, что делать — открой **Гайд** в сайдбаре.
 7. **Подключить к OpenCode**. **Запуск** сначала поднимает зависимости (Docker/SearXNG, DeepSeek-мост, нужные MCP), затем открывает OpenCode; **Рестарт** перезапускает его. В чате: `use searxng`.
 
 В **Настройках** задаются прокси (включение, адрес, логин, пароль, исключения), порт DeepSeek-моста и скрытый автозапуск при входе в Windows. Прокси применяется к OpenCode, локальным и удалённым MCP, DeepSeek-мосту и фоновым задачам.
@@ -107,6 +112,11 @@ XNGPad is not a search engine. It:
 - MATLAB MCP is installed into an existing MATLAB. XNGPad does not download MATLAB itself
 - Mathcad Prime 12 MCP opens worksheets through the built-in COM API
 - Mermaid is installed by the pad, without the broken `npx` step: the server and the diagram browser
+- custom title bar painted in the sidebar colour with its own minimize/maximize/close buttons
+- built-in **Guide** (sidebar, install window, and Settings): first run, installation, DeepSeek, SearXNG, exits and limits, phone, troubleshooting, and where logs/settings live
+- in **Install**: colour-coded component statuses, an "installing…" label during setup, a progress card explaining background installation, and a **Check again** button
+- in **Settings**: labels are no longer clipped, every section has a short explanation, and Tor/WARP/phone/proxy-list fine-tuning is folded under **Advanced**
+- DeepSeek sign-in opens the browser with the OwnApi profile and stops the bridge while signing in; closing the browser without signing in ends the wait with an error immediately
 - UI in Russian and English; Registry descriptions are translated when the UI is Russian
 
 It does not bundle Docker and will not install it silently. SearXNG binds to localhost only.
@@ -118,7 +128,7 @@ It does not bundle Docker and will not install it silently. SearXNG binds to loc
 3. **Enable SearXNG**. The first run may pull the image.
 4. **Open SearXNG** — search should open in the browser.
 5. **Install** - Node.js, OpenCode, Python 3.12, and the MCP catalog. Search box, filter on the right. Add the servers you need.
-6. **Install DeepSeek** - XNGPad deploys the bridge, installs dependencies, and opens a browser sign-in. After sign-in the `deepseek-free` provider appears in OpenCode. **Sign in to DeepSeek** refreshes the session; **Start/Stop DeepSeek** controls the bridge.
+6. **Install DeepSeek** - XNGPad deploys the bridge, installs dependencies (Chromium ~150 MB, 1-3 minutes), and opens a browser sign-in window. Sign in to DeepSeek in that window: the bridge then starts and the `deepseek-free` provider appears in OpenCode. **Sign in to DeepSeek** refreshes the session (the bridge stops while signing in; if you close the window without signing in, click the button again); **Start/Stop DeepSeek** controls the bridge. If unsure what to do, open the **Guide** in the sidebar.
 7. **Connect to OpenCode**. **Start** brings up dependencies first (Docker/SearXNG, DeepSeek bridge, required MCPs), then launches OpenCode; **Restart** relaunches it. In chat: `use searxng`.
 
 **Settings** contains the proxy (enable, URL, username, password, bypass), DeepSeek bridge port, and hidden logon autostart. The proxy is applied to OpenCode, local and remote MCPs, the DeepSeek bridge, and background tasks.
@@ -162,4 +172,4 @@ dotnet publish XNGPad.App\XNGPad.App.csproj -c Release -r win-x64 --self-contain
 
 Output: `XNGPad.App\bin\Release\net10.0-windows\win-x64\publish\XNGPad.exe`.
 
-Portable build: `XNGPad.exe` is a self-contained single file (no .NET install, no installer). Release assets include the bare `XNGPad.exe` and `XNGPad-portable-1.5.0.zip` (the same exe plus README). Settings stay in `%AppData%\XNGPad\settings.json`; runtime files are unpacked under `%LocalAppData%\XNGPad`.
+Portable build: `XNGPad.exe` is a self-contained single file (no .NET install, no installer). Release assets include the bare `XNGPad.exe` and `XNGPad-portable-1.5.1.zip` (the same exe plus README). Settings stay in `%AppData%\XNGPad\settings.json`; runtime files are unpacked under `%LocalAppData%\XNGPad`.

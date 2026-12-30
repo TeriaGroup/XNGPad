@@ -81,6 +81,8 @@
                            Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                <Button Content="{Binding Loc[NavGuide]}" Command="{Binding OpenGuideCommand}"
+                        Style="{StaticResource CardButton}" Height="34" Margin="0,0,8,0"/>
                 <Button Content="{Binding Loc[ReissueKeys]}" Command="{Binding OpenKeysCommand}"
                         Style="{StaticResource CardButton}" Height="34" Margin="0,0,8,0"/>
                 <Button Content="{Binding Loc[Close]}" Click="Close_Click"
@@ -108,56 +110,64 @@
                             BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,8,8">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="Node.js" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
-                            <TextBlock Text="{Binding NodeInstallStatus}" FontSize="12" FontWeight="SemiBold" Margin="6,0,0,0"/>
+                            <TextBlock Text="{Binding NodeInstallStatus}" FontSize="12" FontWeight="SemiBold" Margin="6,0,0,0"
+                                       Foreground="{Binding NodeInstallLevel, Converter={StaticResource LevelBrush}}"/>
                         </StackPanel>
                     </Border>
                     <Border Background="{StaticResource InputBrush}" BorderBrush="{StaticResource BorderBrush}"
                             BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,8,8">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="Docker" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
-                            <TextBlock Text="{Binding DockerInstallStatus}" FontSize="12" FontWeight="SemiBold" Margin="6,0,0,0"/>
+                            <TextBlock Text="{Binding DockerInstallStatus}" FontSize="12" FontWeight="SemiBold" Margin="6,0,0,0"
+                                       Foreground="{Binding DockerInstallLevel, Converter={StaticResource LevelBrush}}"/>
                         </StackPanel>
                     </Border>
                     <Border Background="{StaticResource InputBrush}" BorderBrush="{StaticResource BorderBrush}"
                             BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,8,8">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="OpenCode" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
-                            <TextBlock Text="{Binding OpenCodeInstallStatus}" FontSize="12" FontWeight="SemiBold" Margin="6,0,0,0"/>
+                            <TextBlock Text="{Binding OpenCodeInstallStatus}" FontSize="12" FontWeight="SemiBold" Margin="6,0,0,0"
+                                       Foreground="{Binding OpenCodeInstallLevel, Converter={StaticResource LevelBrush}}"/>
                         </StackPanel>
                     </Border>
                     <Border Background="{StaticResource InputBrush}" BorderBrush="{StaticResource BorderBrush}"
                             BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,8,8">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="{Binding Loc[LabelPython]}" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
-                            <TextBlock Text="{Binding PythonInstallStatus}" FontSize="12" FontWeight="SemiBold" Margin="6,0,0,0"/>
+                            <TextBlock Text="{Binding PythonInstallStatus}" FontSize="12" FontWeight="SemiBold" Margin="6,0,0,0"
+                                       Foreground="{Binding PythonInstallLevel, Converter={StaticResource LevelBrush}}"/>
                         </StackPanel>
                     </Border>
                     <Border Background="{StaticResource InputBrush}" BorderBrush="{StaticResource BorderBrush}"
                             BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,8,8">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="{Binding Loc[DeepSeekName]}" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
-                            <TextBlock Text="{Binding DeepSeekInstallStatus}" FontSize="12" FontWeight="SemiBold" Margin="6,0,0,0"/>
+                            <TextBlock Text="{Binding DeepSeekInstallStatus}" FontSize="12" FontWeight="SemiBold" Margin="6,0,0,0"
+                                       Foreground="{Binding DeepSeekInstallLevel, Converter={StaticResource LevelBrush}}"/>
                         </StackPanel>
                     </Border>
                     <Border Background="{StaticResource InputBrush}" BorderBrush="{StaticResource BorderBrush}"
                             BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,8,8">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="{Binding Loc[LabelMatlab]}" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
-                            <TextBlock Text="{Binding MatlabInstallStatus}" FontSize="12" FontWeight="SemiBold" Margin="6,0,0,0"/>
+                            <TextBlock Text="{Binding MatlabInstallStatus}" FontSize="12" FontWeight="SemiBold" Margin="6,0,0,0"
+                                       Foreground="{Binding MatlabInstallLevel, Converter={StaticResource LevelBrush}}"/>
                         </StackPanel>
                     </Border>
                     <Border Background="{StaticResource InputBrush}" BorderBrush="{StaticResource BorderBrush}"
                             BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,8,8">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="{Binding Loc[LabelMatlabMcp]}" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
-                            <TextBlock Text="{Binding MatlabMcpInstallStatus}" FontSize="12" FontWeight="SemiBold" Margin="6,0,0,0"/>
+                            <TextBlock Text="{Binding MatlabMcpInstallStatus}" FontSize="12" FontWeight="SemiBold" Margin="6,0,0,0"
+                                       Foreground="{Binding MatlabMcpInstallLevel, Converter={StaticResource LevelBrush}}"/>
                         </StackPanel>
                     </Border>
                     <Border Background="{StaticResource InputBrush}" BorderBrush="{StaticResource BorderBrush}"
                             BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,8,8">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="{Binding Loc[LabelMathcadMcp]}" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
-                            <TextBlock Text="{Binding MathcadMcpInstallStatus}" FontSize="12" FontWeight="SemiBold" Margin="6,0,0,0"/>
+                            <TextBlock Text="{Binding MathcadMcpInstallStatus}" FontSize="12" FontWeight="SemiBold" Margin="6,0,0,0"
+                                       Foreground="{Binding MathcadMcpInstallLevel, Converter={StaticResource LevelBrush}}"/>
                         </StackPanel>
                     </Border>
                 </WrapPanel>
@@ -180,17 +190,25 @@
                     <Button Content="{Binding Loc[InstallMathcadMcp]}" Command="{Binding InstallMathcadMcpCommand}"
                             Style="{StaticResource AccentCardButton}" Height="32" FontSize="12.5" Margin="0,0,8,0"
                             Visibility="{Binding ShowInstallMathcadMcp, Converter={StaticResource BoolVis}}"/>
+                    <Button Content="{Binding Loc[CheckAgain]}" Command="{Binding CheckAgainCommand}"
+                            Style="{StaticResource CardButton}" Height="32" FontSize="12.5" Margin="0,0,8,0"/>
                 </WrapPanel>
             </StackPanel>
         </Border>
 
-        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10"
-                    Visibility="{Binding ShowInstallProgress, Converter={StaticResource BoolVis}}">
-            <ProgressBar Height="4" IsIndeterminate="True" Margin="0,0,0,7"
-                         Foreground="{StaticResource AccentBrush}" Background="{StaticResource ElevatedBrush}" BorderThickness="0"/>
-            <TextBlock Text="{Binding BusyText}" Foreground="{StaticResource MutedBrush}" FontSize="12"
-                       Visibility="{Binding BusyText, Converter={StaticResource StrVis}}"/>
-        </StackPanel>
+        <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Padding="14,12" Margin="0,0,0,12"
+                BorderBrush="{StaticResource AccentBrush}"
+                Visibility="{Binding ShowInstallProgress, Converter={StaticResource BoolVis}}">
+            <StackPanel>
+                <TextBlock Text="{Binding Loc[InstallInProgress]}" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                <ProgressBar Height="4" IsIndeterminate="True" Margin="0,0,0,8"
+                             Foreground="{StaticResource AccentBrush}" Background="{StaticResource ElevatedBrush}" BorderThickness="0"/>
+                <TextBlock Text="{Binding BusyText}" Foreground="{StaticResource FgBrush}" FontSize="12.5" TextWrapping="Wrap"
+                           Visibility="{Binding BusyText, Converter={StaticResource StrVis}}"/>
+                <TextBlock Text="{Binding Loc[InstallBackgroundHint]}" Foreground="{StaticResource MutedBrush}"
+                           FontSize="11.5" TextWrapping="Wrap" Margin="0,6,0,0"/>
+            </StackPanel>
+        </Border>
 
         <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Padding="14,12" Margin="0,0,0,12"
                 Visibility="{Binding ShowDownloadQueue, Converter={StaticResource BoolVis}}">

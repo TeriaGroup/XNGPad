@@ -177,33 +177,33 @@ public sealed class DeepSeekBridgeService
         CancellationToken ct = default)
     {
         var dir = ResolveDir(settings);
-        if (!HasSource(dir))
+        var explicitSource = !string.IsNullOrWhiteSpace(settings.OwnApiSourceDir)
+            ? ResolveSourceDir(settings)
+            : null;
+        if (explicitSource != null)
         {
-            var explicitSource = !string.IsNullOrWhiteSpace(settings.OwnApiSourceDir)
-                ? ResolveSourceDir(settings)
-                : null;
-            if (explicitSource != null)
-            {
-                if (!string.Equals(Path.GetFullPath(explicitSource), Path.GetFullPath(dir), StringComparison.OrdinalIgnoreCase))
-                {
-                    progress?.Report("BusyOwnApiCopy");
-                    CopyTree(explicitSource, dir);
-                }
-            }
-            else if (HasEmbeddedSource())
+            if (!string.Equals(Path.GetFullPath(explicitSource), Path.GetFullPath(dir), StringComparison.OrdinalIgnoreCase))
             {
                 progress?.Report("BusyOwnApiCopy");
-                ExtractEmbeddedSource(dir);
+                CopyTree(explicitSource, dir);
             }
-            else
+        }
+        else if (HasEmbeddedSource())
+        {
+            // Always refresh the app-managed copy so fixes to the embedded
+            // OwnApi code reach existing installations. The profile (.env,
+            // pw_profile, cookies) is not part of the embedded resources.
+            progress?.Report("BusyOwnApiCopy");
+            ExtractEmbeddedSource(dir);
+        }
+        else
+        {
+            var source = ResolveSourceDir(settings)
+                ?? throw new XNGPadException("ErrorOwnApiSourceMissing");
+            if (!string.Equals(Path.GetFullPath(source), Path.GetFullPath(dir), StringComparison.OrdinalIgnoreCase))
             {
-                var source = ResolveSourceDir(settings)
-                    ?? throw new XNGPadException("ErrorOwnApiSourceMissing");
-                if (!string.Equals(Path.GetFullPath(source), Path.GetFullPath(dir), StringComparison.OrdinalIgnoreCase))
-                {
-                    progress?.Report("BusyOwnApiCopy");
-                    CopyTree(source, dir);
-                }
+                progress?.Report("BusyOwnApiCopy");
+                CopyTree(source, dir);
             }
         }
 
@@ -338,9 +338,15 @@ public sealed class DeepSeekBridgeService
 
     public async Task<ProcessResult> LoginAsync(AppSettings settings, CancellationToken ct = default)
     {
+        // The running bridge keeps its own browser on the same profile
+        // (pw_profile). A second browser cannot open a locked profile, so
+        // the bridge is stopped first; the caller starts it again afterwards.
+        await StopAsync(ct, settings).ConfigureAwait(false);
         var dir = await EnsureDeployedAsync(settings, null, ct).ConfigureAwait(false);
         var py = VenvPython(dir);
-        return await _runner.RunAsync(py, ["login.py"], LoginTimeout, ct).ConfigureAwait(false);
+        // login.py resolves the browser profile (./pw_profile) relative to the
+        // working directory, so it must run from the deployed OwnApi folder.
+        return await _runner.RunAsync(py, ["login.py"], LoginTimeout, ct, workingDirectory: dir).ConfigureAwait(false);
     }
 
     public async Task<bool> StartAsync(
