@@ -208,21 +208,35 @@ public partial class MainViewModel : ObservableObject
 
     [ObservableProperty] private string mcpSearch = "";
     [ObservableProperty] private int mcpFilterIndex;
+    [ObservableProperty] private bool showCatalogMore;
+    [ObservableProperty] private bool hasMissingComponents;
 
-    private static readonly string[] FilterIds = ["all", "added", "available", "hidden", "used", "key", "nokey", "npm", "remote"];
+    private static readonly string[] FilterIds = ["all", "installed", "nokey", "hidden"];
 
     public string McpFilter => FilterIds[Math.Clamp(McpFilterIndex, 0, FilterIds.Length - 1)];
-    public bool ShowUsedList => McpFilter == "used";
-    public bool ShowCatalogList => McpFilter != "used";
+    public bool IsMcpTabAll => McpFilter == "all";
+    public bool IsMcpTabInstalled => McpFilter == "installed";
+    public bool IsMcpTabNoKey => McpFilter == "nokey";
+    public bool IsMcpTabHidden => McpFilter == "hidden";
 
     partial void OnMcpSearchChanged(string value) => ApplyMcpFilter();
 
     partial void OnMcpFilterIndexChanged(int value)
     {
         OnPropertyChanged(nameof(McpFilter));
-        OnPropertyChanged(nameof(ShowUsedList));
-        OnPropertyChanged(nameof(ShowCatalogList));
+        OnPropertyChanged(nameof(IsMcpTabAll));
+        OnPropertyChanged(nameof(IsMcpTabInstalled));
+        OnPropertyChanged(nameof(IsMcpTabNoKey));
+        OnPropertyChanged(nameof(IsMcpTabHidden));
         ApplyMcpFilter();
+    }
+
+    [RelayCommand]
+    private void SetMcpTab(string? tab)
+    {
+        var index = Array.IndexOf(FilterIds, tab ?? "all");
+        if (index >= 0)
+            McpFilterIndex = index;
     }
 
     public string DefaultOpenCodePath => OpenCodeService.DefaultConfigPath;
@@ -1681,13 +1695,14 @@ public partial class MainViewModel : ObservableObject
             row.TokenText = row.ShowToken ? Loc.Get("McpToken") : "";
             var on = _opencode.HasMcp(path, row.Id);
             row.IsOn = on;
-            row.StatusText = Loc.Get(on ? "StatusInstalled" : "StatusMissing");
+            row.StatusText = Loc.Get(on ? "McpConnected" : "StatusMissing");
             row.ActionText = Loc.Get(on ? "RemoveMcp" : "AddMcp");
         }
 
         RebuildUsed(path);
         RefreshRemoteIds(path);
         ApplyMcpFilter();
+        HasMissingComponents = ShowInstallNode || ShowInstallDocker || ShowInstallOpenCode || ShowInstallDeepSeek;
     }
 
     private void RememberUsed(string id)
@@ -1729,8 +1744,8 @@ public partial class MainViewModel : ObservableObject
                 var on = _opencode.HasMcp(path, id);
                 row.IsOn = on;
                 row.Hint = id;
-                row.StatusText = Loc.Get(on ? "StatusInstalled" : "StatusMissing");
-                row.ActionText = Loc.Get("McpForget");
+                row.StatusText = Loc.Get(on ? "McpConnected" : "StatusMissing");
+                row.ActionText = Loc.Get("RemoveMcp");
             }
 
             UsedMcpRows.Add(row);
@@ -1924,39 +1939,36 @@ public partial class MainViewModel : ObservableObject
         FilteredMcpRows.Clear();
         FilteredUsedRows.Clear();
         var q = (McpSearch ?? "").Trim();
-        foreach (var row in UsedMcpRows)
+        var tab = McpFilter;
+
+        // Rows that were configured manually or came from another source live
+        // only in UsedMcpRows; show them alongside the catalogue too.
+        var candidates = new List<McpRow>(McpRows.Count + UsedMcpRows.Count);
+        candidates.AddRange(McpRows);
+        var known = new HashSet<string>(McpRows.Select(r => r.Id), StringComparer.OrdinalIgnoreCase);
+        foreach (var extra in UsedMcpRows)
         {
-            if (UsedMatches(row, q))
-                FilteredUsedRows.Add(row);
+            // Only show manually configured servers that are actually in the
+            // OpenCode config; without a catalogue definition we cannot add
+            // them back.
+            if (extra.IsOn && known.Add(extra.Id))
+                candidates.Add(extra);
         }
 
-        var usedEmpty = FilteredUsedRows.Count == 0;
-        ShowUsedHint = McpFilter == "used" && usedEmpty && q.Length == 0;
-        if (McpFilter == "used")
-        {
-            ShowFilterEmpty = usedEmpty && q.Length > 0;
-            return;
-        }
-
-        var catalogCap = q.Length == 0 ? 80 : 200;
-        var added = new List<McpRow>();
+        var installed = new List<McpRow>();
         var rest = new List<McpRow>();
-        foreach (var row in McpRows)
+        foreach (var row in candidates)
         {
-            if (!McpRegistry.Matches(row.Def with { Hint = row.Hint }, q))
-                continue;
-            if (McpFilter == "remote" && q.Length == 0 && !IsCurated(row) && !_remoteConfigIds.Contains(row.Id))
-                continue;
-            if (!PassesKind(row))
+            if (q.Length > 0 && !RowMatches(row, q))
                 continue;
             var hidden = IsHidden(row.Id);
             var on = row.IsOn;
-            var keep = McpFilter switch
+            bool keep = tab switch
             {
-                "added" => on,
-                "available" => !on && !hidden,
-                "hidden" => !on && hidden,
-                _ => !hidden
+                "installed" => on,
+                "hidden" => hidden && !on,
+                "nokey" => !hidden && row.TokenEnvKey == null,
+                _ => !hidden || on
             };
             if (!keep)
                 continue;
@@ -1964,7 +1976,7 @@ public partial class MainViewModel : ObservableObject
             {
                 row.ShowMute = false;
                 row.MuteText = "";
-                added.Add(row);
+                installed.Add(row);
             }
             else if (hidden)
             {
@@ -1980,14 +1992,36 @@ public partial class MainViewModel : ObservableObject
             }
         }
 
-        foreach (var row in added)
+        installed.Sort((a, b) => string.Compare(a.Title, b.Title, StringComparison.CurrentCultureIgnoreCase));
+        rest.Sort((a, b) => string.Compare(a.Title, b.Title, StringComparison.CurrentCultureIgnoreCase));
+
+        foreach (var row in installed)
             FilteredMcpRows.Add(row);
-        if (McpFilter == "remote")
-            rest.Sort((a, b) => string.Compare(a.Title, b.Title, StringComparison.CurrentCultureIgnoreCase));
-        var room = McpFilter is "added" or "hidden" or "remote" ? int.MaxValue : catalogCap;
-        foreach (var row in rest.Take(room))
+        var room = tab is "installed" or "hidden" ? int.MaxValue : (q.Length == 0 ? 60 : 250);
+        var taken = 0;
+        foreach (var row in rest)
+        {
+            if (taken >= room)
+                break;
             FilteredMcpRows.Add(row);
+            taken++;
+        }
+
+        ShowCatalogMore = taken < rest.Count;
         ShowFilterEmpty = FilteredMcpRows.Count == 0;
+        OnPropertyChanged(nameof(HasInstalledMcps));
+    }
+
+    public bool HasInstalledMcps => UsedMcpRows.Any(r => r.IsOn) || McpRows.Any(r => r.IsOn);
+
+    private static bool RowMatches(McpRow row, string q)
+    {
+        if (q.Length == 0)
+            return true;
+        return row.Title.Contains(q, StringComparison.OrdinalIgnoreCase)
+            || row.Id.Contains(q, StringComparison.OrdinalIgnoreCase)
+            || row.Hint.Contains(q, StringComparison.OrdinalIgnoreCase)
+            || McpRegistry.Matches(row.Def with { Hint = row.Hint }, q);
     }
 
     private bool PassesKind(McpRow row) => McpFilter switch

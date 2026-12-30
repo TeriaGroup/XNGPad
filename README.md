@@ -4,7 +4,7 @@ Windows-пульт для локального [SearXNG](https://docs.searxng.or
 
 A Windows remote for local [SearXNG](https://docs.searxng.org/) in Docker and MCP servers in [OpenCode](https://opencode.ai). No hand-editing JSON.
 
-Релиз: [v1.5.1](https://github.com/TeriaGroup/XNGPad/releases/tag/v1.5.1)
+Релиз: [v1.5.2](https://github.com/TeriaGroup/XNGPad/releases/tag/v1.5.2)
 
 ---
 
@@ -33,7 +33,11 @@ XNGPad сам не ищет в интернете. Он:
 - Mermaid пад ставит сам, без сломанного `npx`: сервер и браузер для схем
 - заголовок окна рисуется в цвет сайдбара с собственными кнопками свернуть/развернуть/закрыть
 - встроенный **Гайд** (кнопка в сайдбаре, в окне установки и в настройках): первый запуск, установка, DeepSeek, SearXNG, выход и лимиты, телефон, ошибки и где лежат логи/настройки
-- в окне **Установка** цветные статусы компонентов, подпись «ставится…» во время установки, карточка прогресса с пояснением о фоновой установке и кнопка «Проверить снова»
+- окно **Установка** переработано: сверху показываются только недостающие основные компоненты (Node.js, Docker, OpenCode, DeepSeek), отдельной строкой с кнопкой «Установить»; готовые компоненты и лишние статусы не занимают место
+- каталог MCP — одна понятная строка на сервер: название, описание, зелёная точка и «подключён» у установленных, справа одна кнопка «Установить» или «Убрать»; действия «Подробнее», «Токен», «Скрыть» — мелкие ссылки в той же строке
+- вкладки каталога: «Все», «Установленные», «Без ключа», «Скрытые»; поиск идёт по названию, id и описанию, установленные серверы всегда наверху
+- OpenCode определяется и из установленного десктоп-приложения (`opencode-cli.exe` в `%LocalAppData%\Programs\@opencode-aidesktop`), а не только из npm/PATH — кнопка установки больше не появляется при уже установленном OpenCode
+- карточка прогресса с пояснением о фоновой установке и кнопка «Проверить снова» остались
 - в **Настройках** подписи не обрезаются, у разделов есть краткое пояснение, а тонкая настройка Tor/WARP/телефона/списков прокси убрана под «Дополнительно»
 - вход в DeepSeek открывает браузер с профилем OwnApi, останавливая мост на время входа; если закрыть браузер без входа, ожидание сразу завершается ошибкой
 - UI на русском и английском; описания с Registry в русском режиме переводятся
@@ -114,7 +118,11 @@ XNGPad is not a search engine. It:
 - Mermaid is installed by the pad, without the broken `npx` step: the server and the diagram browser
 - custom title bar painted in the sidebar colour with its own minimize/maximize/close buttons
 - built-in **Guide** (sidebar, install window, and Settings): first run, installation, DeepSeek, SearXNG, exits and limits, phone, troubleshooting, and where logs/settings live
-- in **Install**: colour-coded component statuses, an "installing…" label during setup, a progress card explaining background installation, and a **Check again** button
+- **Install** window redesigned: the top shows only missing core components (Node.js, Docker, OpenCode, DeepSeek) as compact one-line chips with an **Install** button; installed components and redundant status badges no longer take space
+- MCP catalogue is one clear row per server: name, description, green dot and "connected" for installed ones, and a single **Install** or **Remove** button on the right; **Details**, **Token**, **Hide** are small links in the same row
+- catalogue tabs: **All**, **Installed**, **No key needed**, **Hidden**; search covers name, id and description, and installed servers always come first
+- OpenCode is detected from the desktop app (`opencode-cli.exe` in `%LocalAppData%\Programs\@opencode-aidesktop`), not only from npm/PATH, so the install button no longer appears when OpenCode is already installed
+- the background-install progress card and **Check again** button are kept
 - in **Settings**: labels are no longer clipped, every section has a short explanation, and Tor/WARP/phone/proxy-list fine-tuning is folded under **Advanced**
 - DeepSeek sign-in opens the browser with the OwnApi profile and stops the bridge while signing in; closing the browser without signing in ends the wait with an error immediately
 - UI in Russian and English; Registry descriptions are translated when the UI is Russian
@@ -172,4 +180,4 @@ dotnet publish XNGPad.App\XNGPad.App.csproj -c Release -r win-x64 --self-contain
 
 Output: `XNGPad.App\bin\Release\net10.0-windows\win-x64\publish\XNGPad.exe`.
 
-Portable build: `XNGPad.exe` is a self-contained single file (no .NET install, no installer). Release assets include the bare `XNGPad.exe` and `XNGPad-portable-1.5.1.zip` (the same exe plus README). Settings stay in `%AppData%\XNGPad\settings.json`; runtime files are unpacked under `%LocalAppData%\XNGPad`.
+Portable build: `XNGPad.exe` is a self-contained single file (no .NET install, no installer). Release assets include the bare `XNGPad.exe` and `XNGPad-portable-1.5.2.zip` (the same exe plus README). Settings stay in `%AppData%\XNGPad\settings.json`; runtime files are unpacked under `%LocalAppData%\XNGPad`.

@@ -133,7 +133,7 @@
     <value>Установка</value>
   </data>
   <data name="InstallHint" xml:space="preserve">
-    <value>Здесь ставятся Node.js, Docker, OpenCode, DeepSeek и MCP. «есть» — компонент готов, «нет» — можно поставить кнопкой. Установка идёт в фоне, по одному компоненту за раз.</value>
+    <value>Node.js, Docker, OpenCode, DeepSeek и MCP для OpenCode. Установка идёт в фоне, по одному компоненту за раз.</value>
   </data>
   <data name="InstallNode" xml:space="preserve">
     <value>Установить Node.js</value>
@@ -1435,5 +1435,32 @@ redis://:PASSWORD@HOST:6379
   </data>
   <data name="StatusesUpdated" xml:space="preserve">
     <value>Статусы компонентов обновлены.</value>
+  </data>
+  <data name="InstallMissingTitle" xml:space="preserve">
+    <value>Чего не хватает</value>
+  </data>
+  <data name="InstallSubtitle" xml:space="preserve">
+    <value>Компоненты и MCP для OpenCode. Установка идёт в фоне, окно можно свернуть.</value>
+  </data>
+  <data name="McpConnected" xml:space="preserve">
+    <value>подключён</value>
+  </data>
+  <data name="McpTabAll" xml:space="preserve">
+    <value>Все</value>
+  </data>
+  <data name="McpTabInstalled" xml:space="preserve">
+    <value>Установленные</value>
+  </data>
+  <data name="McpTabNoKey" xml:space="preserve">
+    <value>Без ключа</value>
+  </data>
+  <data name="McpTabHidden" xml:space="preserve">
+    <value>Скрытые</value>
+  </data>
+  <data name="McpCatalogLimited" xml:space="preserve">
+    <value>Показана часть каталога — уточните поиск.</value>
+  </data>
+  <data name="McpHintLine" xml:space="preserve">
+    <value>Выберите сервер и нажмите «Установить». После установки перезапустите OpenCode.</value>
   </data>
 </root>

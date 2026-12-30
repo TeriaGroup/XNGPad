@@ -586,7 +586,7 @@ public sealed class InstallService
     {
         foreach (var dir in OpenCodeDirs())
         {
-            foreach (var name in new[] { "OpenCode.exe", "opencode.exe", "opencode.cmd", "opencode" })
+            foreach (var name in new[] { "OpenCode.exe", "opencode.exe", "opencode-cli.exe", "opencode-desktop.exe", "opencode.cmd", "opencode" })
             {
                 var p = Path.Combine(dir, name);
                 if (File.Exists(p))

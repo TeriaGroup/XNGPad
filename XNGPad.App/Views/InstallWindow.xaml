@@ -2,201 +2,70 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="{Binding Loc[Install]}"
-        Width="1040"
+        Width="1000"
         Height="720"
-        MinWidth="900"
-        MinHeight="600"
+        MinWidth="860"
+        MinHeight="560"
         Background="{StaticResource BgBrush}"
         Foreground="{StaticResource FgBrush}"
         WindowStartupLocation="CenterOwner"
         ResizeMode="CanResizeWithGrip">
     <Window.Resources>
-        <Style x:Key="McpCard" TargetType="Border">
+        <Style x:Key="TabButton" TargetType="Button" BasedOn="{StaticResource CardButton}">
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Padding" Value="14,0"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+            <Setter Property="FontSize" Value="12.5"/>
+        </Style>
+        <Style x:Key="LinkButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0,0,16,0"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <ContentPresenter/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="McpRowCard" TargetType="Border">
             <Setter Property="Background" Value="{StaticResource CardBrush}"/>
             <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="14"/>
-        </Style>
-        <DataTemplate x:Key="McpCardTemplate">
-            <Border Style="{StaticResource McpCard}" Margin="0,0,10,10" Padding="16,14">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
-                    <Grid Grid.Row="0">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="{Binding Title}" FontSize="14.5" FontWeight="SemiBold"
-                                   TextWrapping="Wrap" Margin="0,0,10,0"/>
-                        <Border Grid.Column="1" Background="{StaticResource InputBrush}" CornerRadius="20"
-                                Padding="8,3" VerticalAlignment="Top">
-                            <TextBlock Text="{Binding StatusText}" Foreground="{StaticResource MutedBrush}" FontSize="11"/>
-                        </Border>
-                    </Grid>
-                    <TextBlock Grid.Row="1" Text="{Binding Hint}" TextWrapping="Wrap" FontSize="12"
-                               Foreground="{StaticResource MutedBrush}" Margin="0,9,0,0"/>
-                    <TextBlock Grid.Row="2" FontSize="12.5" Margin="0,10,0,0">
-                        <Hyperlink Command="{Binding OpenGitHubCommand}" Foreground="{StaticResource AccentBrush}" TextDecorations="None">GitHub</Hyperlink>
-                        <Run Text="   "/>
-                        <Hyperlink Command="{Binding OpenGuideCommand}" Foreground="{StaticResource MutedBrush}" TextDecorations="None">
-                            <Run Text="{Binding DetailsText}"/>
-                        </Hyperlink>
-                        <Run Text="   "/>
-                        <Hyperlink Command="{Binding SetTokenCommand}" Foreground="{StaticResource MutedBrush}" TextDecorations="None">
-                            <Run Text="{Binding TokenText}"/>
-                        </Hyperlink>
-                        <Run Text="   "/>
-                        <Hyperlink Command="{Binding MuteCommand}" Foreground="{StaticResource MutedBrush}" TextDecorations="None">
-                            <Run Text="{Binding MuteText}"/>
-                        </Hyperlink>
-                    </TextBlock>
-                    <Button Grid.Row="4" Content="{Binding ActionText}" Command="{Binding ToggleCommand}"
-                            Style="{StaticResource CardButton}" Height="34" Margin="0,12,0,0"/>
-                </Grid>
-            </Border>
-        </DataTemplate>
-        <Style x:Key="McpGrid" TargetType="ItemsControl">
-            <Setter Property="ItemTemplate" Value="{StaticResource McpCardTemplate}"/>
-            <Setter Property="ItemsPanel">
-                <Setter.Value>
-                    <ItemsPanelTemplate>
-                        <UniformGrid Columns="2"/>
-                    </ItemsPanelTemplate>
-                </Setter.Value>
-            </Setter>
+            <Setter Property="CornerRadius" Value="12"/>
         </Style>
     </Window.Resources>
 
-    <DockPanel Margin="24,20,24,20">
-        <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
-            <StackPanel Margin="0,0,220,0">
-                <TextBlock Text="{Binding Loc[Install]}" FontSize="24" FontWeight="SemiBold"/>
-                <TextBlock Text="{Binding Loc[InstallHint]}" TextWrapping="Wrap" FontSize="12.5"
+    <DockPanel Margin="24,18,24,18">
+        <!-- Header -->
+        <Grid DockPanel.Dock="Top" Margin="0,0,0,10">
+            <StackPanel Margin="0,0,240,0">
+                <TextBlock Text="{Binding Loc[Install]}" FontSize="22" FontWeight="SemiBold"/>
+                <TextBlock Text="{Binding Loc[InstallSubtitle]}" TextWrapping="Wrap" FontSize="12.5"
                            Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
                 <Button Content="{Binding Loc[NavGuide]}" Command="{Binding OpenGuideCommand}"
-                        Style="{StaticResource CardButton}" Height="34" Margin="0,0,8,0"/>
+                        Style="{StaticResource CardButton}" Height="32" Margin="0,0,8,0"/>
                 <Button Content="{Binding Loc[ReissueKeys]}" Command="{Binding OpenKeysCommand}"
-                        Style="{StaticResource CardButton}" Height="34" Margin="0,0,8,0"/>
+                        Style="{StaticResource CardButton}" Height="32" Margin="0,0,8,0"/>
                 <Button Content="{Binding Loc[Close]}" Click="Close_Click"
-                        Style="{StaticResource CardButton}" Height="34"/>
+                        Style="{StaticResource CardButton}" Height="32"/>
             </StackPanel>
         </Grid>
 
-        <TextBlock DockPanel.Dock="Top" FontSize="12" Margin="0,0,0,12">
-            <Hyperlink NavigateUri="https://registry.modelcontextprotocol.io/" RequestNavigate="Link_Click">MCP Registry</Hyperlink>
-            <Run Text="  ·  " Foreground="{StaticResource SubtleBrush}"/>
-            <Hyperlink NavigateUri="https://github.com/punkpeye/awesome-mcp-servers" RequestNavigate="Link_Click">awesome-mcp-servers</Hyperlink>
-            <Run Text="  ·  " Foreground="{StaticResource SubtleBrush}"/>
-            <Hyperlink NavigateUri="https://glama.ai/mcp/servers" RequestNavigate="Link_Click">Glama</Hyperlink>
-            <Run Text="  ·  " Foreground="{StaticResource SubtleBrush}"/>
-            <Hyperlink NavigateUri="https://github.com/mcp" RequestNavigate="Link_Click">GitHub Registry</Hyperlink>
-        </TextBlock>
-
-        <!-- Runtime components -->
-        <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Padding="16,14" Margin="0,0,0,12">
-            <StackPanel>
-                <TextBlock Text="{Binding Loc[InstallComponentsTitle]}" FontSize="11" FontWeight="SemiBold"
-                           Foreground="{StaticResource SubtleBrush}" Margin="2,0,0,10"/>
-                <WrapPanel>
-                    <Border Background="{StaticResource InputBrush}" BorderBrush="{StaticResource BorderBrush}"
-                            BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,8,8">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="Node.js" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
-                            <TextBlock Text="{Binding NodeInstallStatus}" FontSize="12" FontWeight="SemiBold" Margin="6,0,0,0"
-                                       Foreground="{Binding NodeInstallLevel, Converter={StaticResource LevelBrush}}"/>
-                        </StackPanel>
-                    </Border>
-                    <Border Background="{StaticResource InputBrush}" BorderBrush="{StaticResource BorderBrush}"
-                            BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,8,8">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="Docker" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
-                            <TextBlock Text="{Binding DockerInstallStatus}" FontSize="12" FontWeight="SemiBold" Margin="6,0,0,0"
-                                       Foreground="{Binding DockerInstallLevel, Converter={StaticResource LevelBrush}}"/>
-                        </StackPanel>
-                    </Border>
-                    <Border Background="{StaticResource InputBrush}" BorderBrush="{StaticResource BorderBrush}"
-                            BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,8,8">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="OpenCode" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
-                            <TextBlock Text="{Binding OpenCodeInstallStatus}" FontSize="12" FontWeight="SemiBold" Margin="6,0,0,0"
-                                       Foreground="{Binding OpenCodeInstallLevel, Converter={StaticResource LevelBrush}}"/>
-                        </StackPanel>
-                    </Border>
-                    <Border Background="{StaticResource InputBrush}" BorderBrush="{StaticResource BorderBrush}"
-                            BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,8,8">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="{Binding Loc[LabelPython]}" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
-                            <TextBlock Text="{Binding PythonInstallStatus}" FontSize="12" FontWeight="SemiBold" Margin="6,0,0,0"
-                                       Foreground="{Binding PythonInstallLevel, Converter={StaticResource LevelBrush}}"/>
-                        </StackPanel>
-                    </Border>
-                    <Border Background="{StaticResource InputBrush}" BorderBrush="{StaticResource BorderBrush}"
-                            BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,8,8">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="{Binding Loc[DeepSeekName]}" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
-                            <TextBlock Text="{Binding DeepSeekInstallStatus}" FontSize="12" FontWeight="SemiBold" Margin="6,0,0,0"
-                                       Foreground="{Binding DeepSeekInstallLevel, Converter={StaticResource LevelBrush}}"/>
-                        </StackPanel>
-                    </Border>
-                    <Border Background="{StaticResource InputBrush}" BorderBrush="{StaticResource BorderBrush}"
-                            BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,8,8">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="{Binding Loc[LabelMatlab]}" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
-                            <TextBlock Text="{Binding MatlabInstallStatus}" FontSize="12" FontWeight="SemiBold" Margin="6,0,0,0"
-                                       Foreground="{Binding MatlabInstallLevel, Converter={StaticResource LevelBrush}}"/>
-                        </StackPanel>
-                    </Border>
-                    <Border Background="{StaticResource InputBrush}" BorderBrush="{StaticResource BorderBrush}"
-                            BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,8,8">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="{Binding Loc[LabelMatlabMcp]}" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
-                            <TextBlock Text="{Binding MatlabMcpInstallStatus}" FontSize="12" FontWeight="SemiBold" Margin="6,0,0,0"
-                                       Foreground="{Binding MatlabMcpInstallLevel, Converter={StaticResource LevelBrush}}"/>
-                        </StackPanel>
-                    </Border>
-                    <Border Background="{StaticResource InputBrush}" BorderBrush="{StaticResource BorderBrush}"
-                            BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,8,8">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="{Binding Loc[LabelMathcadMcp]}" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
-                            <TextBlock Text="{Binding MathcadMcpInstallStatus}" FontSize="12" FontWeight="SemiBold" Margin="6,0,0,0"
-                                       Foreground="{Binding MathcadMcpInstallLevel, Converter={StaticResource LevelBrush}}"/>
-                        </StackPanel>
-                    </Border>
-                </WrapPanel>
-                <WrapPanel Margin="0,2,0,0">
-                    <Button Content="{Binding Loc[InstallNode]}" Command="{Binding InstallNodeCommand}"
-                            Style="{StaticResource AccentCardButton}" Height="32" FontSize="12.5" Margin="0,0,8,0"
-                            Visibility="{Binding ShowInstallNode, Converter={StaticResource BoolVis}}"/>
-                    <Button Content="{Binding Loc[InstallDockerApp]}" Command="{Binding InstallDockerCommand}"
-                            Style="{StaticResource AccentCardButton}" Height="32" FontSize="12.5" Margin="0,0,8,0"
-                            Visibility="{Binding ShowInstallDocker, Converter={StaticResource BoolVis}}"/>
-                    <Button Content="{Binding Loc[InstallOpenCode]}" Command="{Binding InstallOpenCodeCommand}"
-                            Style="{StaticResource AccentCardButton}" Height="32" FontSize="12.5" Margin="0,0,8,0"
-                            Visibility="{Binding ShowInstallOpenCode, Converter={StaticResource BoolVis}}"/>
-                    <Button Content="{Binding Loc[InstallDeepSeek]}" Command="{Binding InstallDeepSeekCommand}"
-                            Style="{StaticResource AccentCardButton}" Height="32" FontSize="12.5" Margin="0,0,8,0"
-                            Visibility="{Binding ShowInstallDeepSeek, Converter={StaticResource BoolVis}}"/>
-                    <Button Content="{Binding Loc[InstallMatlabMcp]}" Command="{Binding InstallMatlabMcpCommand}"
-                            Style="{StaticResource AccentCardButton}" Height="32" FontSize="12.5" Margin="0,0,8,0"
-                            Visibility="{Binding ShowInstallMatlabMcp, Converter={StaticResource BoolVis}}"/>
-                    <Button Content="{Binding Loc[InstallMathcadMcp]}" Command="{Binding InstallMathcadMcpCommand}"
-                            Style="{StaticResource AccentCardButton}" Height="32" FontSize="12.5" Margin="0,0,8,0"
-                            Visibility="{Binding ShowInstallMathcadMcp, Converter={StaticResource BoolVis}}"/>
-                    <Button Content="{Binding Loc[CheckAgain]}" Command="{Binding CheckAgainCommand}"
-                            Style="{StaticResource CardButton}" Height="32" FontSize="12.5" Margin="0,0,8,0"/>
-                </WrapPanel>
-            </StackPanel>
-        </Border>
-
-        <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Padding="14,12" Margin="0,0,0,12"
+        <!-- Install progress -->
+        <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Padding="14,12" Margin="0,0,0,10"
                 BorderBrush="{StaticResource AccentBrush}"
                 Visibility="{Binding ShowInstallProgress, Converter={StaticResource BoolVis}}">
             <StackPanel>
@@ -210,9 +79,61 @@
             </StackPanel>
         </Border>
 
-        <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Padding="14,12" Margin="0,0,0,12"
+        <!-- Only missing core components, compact single-line chips -->
+        <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Padding="14,10" Margin="0,0,0,10"
+                Visibility="{Binding HasMissingComponents, Converter={StaticResource BoolVis}}">
+            <StackPanel>
+                <Grid Margin="0,0,0,8">
+                    <TextBlock Text="{Binding Loc[InstallMissingTitle]}" FontSize="12.5" FontWeight="SemiBold"
+                               VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}"/>
+                    <Button HorizontalAlignment="Right" Content="{Binding Loc[CheckAgain]}" Command="{Binding CheckAgainCommand}"
+                            Style="{StaticResource CardButton}" Height="28" Padding="10,0" FontSize="12"/>
+                </Grid>
+                <WrapPanel>
+                    <Border Background="{StaticResource InputBrush}" BorderBrush="{StaticResource BorderBrush}"
+                            BorderThickness="1" CornerRadius="8" Padding="10,5,5,5" Margin="0,0,8,6"
+                            Visibility="{Binding ShowInstallNode, Converter={StaticResource BoolVis}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Node.js" FontSize="12.5" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <Button Content="{Binding Loc[InstallNode]}" Command="{Binding InstallNodeCommand}"
+                                    Style="{StaticResource AccentCardButton}" Height="28" Padding="10,0" FontSize="12"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Background="{StaticResource InputBrush}" BorderBrush="{StaticResource BorderBrush}"
+                            BorderThickness="1" CornerRadius="8" Padding="10,5,5,5" Margin="0,0,8,6"
+                            Visibility="{Binding ShowInstallDocker, Converter={StaticResource BoolVis}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Docker" FontSize="12.5" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <Button Content="{Binding Loc[InstallDockerApp]}" Command="{Binding InstallDockerCommand}"
+                                    Style="{StaticResource AccentCardButton}" Height="28" Padding="10,0" FontSize="12"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Background="{StaticResource InputBrush}" BorderBrush="{StaticResource BorderBrush}"
+                            BorderThickness="1" CornerRadius="8" Padding="10,5,5,5" Margin="0,0,8,6"
+                            Visibility="{Binding ShowInstallOpenCode, Converter={StaticResource BoolVis}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="OpenCode" FontSize="12.5" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <Button Content="{Binding Loc[InstallOpenCode]}" Command="{Binding InstallOpenCodeCommand}"
+                                    Style="{StaticResource AccentCardButton}" Height="28" Padding="10,0" FontSize="12"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Background="{StaticResource InputBrush}" BorderBrush="{StaticResource BorderBrush}"
+                            BorderThickness="1" CornerRadius="8" Padding="10,5,5,5" Margin="0,0,8,6"
+                            Visibility="{Binding ShowInstallDeepSeek, Converter={StaticResource BoolVis}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="DeepSeek" FontSize="12.5" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <Button Content="{Binding Loc[InstallDeepSeek]}" Command="{Binding InstallDeepSeekCommand}"
+                                    Style="{StaticResource AccentCardButton}" Height="28" Padding="10,0" FontSize="12"/>
+                        </StackPanel>
+                    </Border>
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Download queue -->
+        <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Padding="14,12" Margin="0,0,0,10"
                 Visibility="{Binding ShowDownloadQueue, Converter={StaticResource BoolVis}}">
-            <DockPanel MaxHeight="130">
+            <DockPanel MaxHeight="120">
                 <TextBlock DockPanel.Dock="Top" Text="{Binding Loc[QueueTitle]}" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,8"/>
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <ItemsControl ItemsSource="{Binding DownloadJobs}">
@@ -230,14 +151,15 @@
             </DockPanel>
         </Border>
 
-        <Grid DockPanel.Dock="Top" Margin="0,0,0,12">
+        <!-- Search and tabs -->
+        <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="220"/>
+                <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
-            <Grid Margin="0,0,10,0">
+            <Grid Margin="0,0,12,0">
                 <TextBox Text="{Binding McpSearch, UpdateSourceTrigger=PropertyChanged}"
-                         Style="{StaticResource FieldBox}" Padding="12,9" FontSize="13"
+                         Style="{StaticResource FieldBox}" Padding="12,8" FontSize="13"
                          ToolTip="{Binding Loc[McpSearch]}"/>
                 <TextBlock Text="{Binding Loc[SearchPlaceholder]}" Foreground="{StaticResource SubtleBrush}"
                            Margin="13,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False">
@@ -253,19 +175,66 @@
                     </TextBlock.Style>
                 </TextBlock>
             </Grid>
-            <ComboBox Grid.Column="1" Style="{StaticResource DarkCombo}" FontSize="13"
-                      SelectedIndex="{Binding McpFilterIndex}" VerticalAlignment="Center">
-                <ComboBoxItem Content="{Binding Loc[FilterAll]}"/>
-                <ComboBoxItem Content="{Binding Loc[McpAdded]}"/>
-                <ComboBoxItem Content="{Binding Loc[McpAvailable]}"/>
-                <ComboBoxItem Content="{Binding Loc[McpHidden]}"/>
-                <ComboBoxItem Content="{Binding Loc[McpUsed]}"/>
-                <ComboBoxItem Content="{Binding Loc[FilterKey]}"/>
-                <ComboBoxItem Content="{Binding Loc[FilterNoKey]}"/>
-                <ComboBoxItem Content="{Binding Loc[FilterNpm]}"/>
-                <ComboBoxItem Content="{Binding Loc[FilterRemote]}"/>
-            </ComboBox>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Command="{Binding SetMcpTabCommand}" CommandParameter="all" Content="{Binding Loc[McpTabAll]}">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource TabButton}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsMcpTabAll}" Value="True">
+                                    <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+                                    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                    <Setter Property="Foreground" Value="White"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+                <Button Command="{Binding SetMcpTabCommand}" CommandParameter="installed" Content="{Binding Loc[McpTabInstalled]}">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource TabButton}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsMcpTabInstalled}" Value="True">
+                                    <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+                                    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                    <Setter Property="Foreground" Value="White"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+                <Button Command="{Binding SetMcpTabCommand}" CommandParameter="nokey" Content="{Binding Loc[McpTabNoKey]}">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource TabButton}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsMcpTabNoKey}" Value="True">
+                                    <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+                                    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                    <Setter Property="Foreground" Value="White"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+                <Button Command="{Binding SetMcpTabCommand}" CommandParameter="hidden" Content="{Binding Loc[McpTabHidden]}"
+                        Margin="0">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource TabButton}">
+                            <Setter Property="Margin" Value="0"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsMcpTabHidden}" Value="True">
+                                    <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+                                    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                    <Setter Property="Foreground" Value="White"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+            </StackPanel>
         </Grid>
+
+        <TextBlock DockPanel.Dock="Top" Text="{Binding Loc[McpHintLine]}" FontSize="11.5"
+                   Foreground="{StaticResource SubtleBrush}" Margin="2,0,2,8"/>
 
         <Border DockPanel.Dock="Bottom" Style="{StaticResource Card}" Padding="13,10" Margin="0,10,0,0"
                 BorderBrush="{Binding BannerLevel, Converter={StaticResource BannerBrush}}"
@@ -274,54 +243,73 @@
                        Foreground="{Binding BannerLevel, Converter={StaticResource BannerBrush}}"/>
         </Border>
 
-        <Grid>
-            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly"
-                          Visibility="{Binding ShowUsedList, Converter={StaticResource BoolVis}}">
-                <StackPanel>
-                    <TextBlock Text="{Binding Loc[McpUsedEmpty]}" TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}"
-                               Margin="2,10,2,10" FontSize="12.5"
-                               Visibility="{Binding ShowUsedHint, Converter={StaticResource BoolVis}}"/>
-                    <TextBlock Text="{Binding Loc[FilterEmpty]}" TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}"
-                               Margin="2,10,2,10" FontSize="12.5"
-                               Visibility="{Binding ShowFilterEmpty, Converter={StaticResource BoolVis}}"/>
-                    <ItemsControl ItemsSource="{Binding FilteredUsedRows}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Border Style="{StaticResource McpCard}" Margin="0,0,10,10" Padding="16,14">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <StackPanel>
-                                            <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="SemiBold"/>
-                                            <TextBlock Text="{Binding StatusText}" FontSize="12" Foreground="{StaticResource MutedBrush}" Margin="0,5,0,0"/>
+        <!-- MCP list: one clear row per server -->
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly">
+            <StackPanel>
+                <TextBlock Text="{Binding Loc[FilterEmpty]}" TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}"
+                           Margin="2,10,2,10" FontSize="12.5"
+                           Visibility="{Binding ShowFilterEmpty, Converter={StaticResource BoolVis}}"/>
+                <ItemsControl ItemsSource="{Binding FilteredMcpRows}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource McpRowCard}" Margin="0,0,0,8" Padding="14,12">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Ellipse Width="8" Height="8" VerticalAlignment="Top" Margin="0,7,12,0">
+                                        <Ellipse.Style>
+                                            <Style TargetType="Ellipse">
+                                                <Setter Property="Fill" Value="{StaticResource SubtleBrush}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsOn}" Value="True">
+                                                        <Setter Property="Fill" Value="{StaticResource OkBrush}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Ellipse.Style>
+                                    </Ellipse>
+                                    <StackPanel Grid.Column="1" Margin="0,0,14,0">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="SemiBold"
+                                                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{Binding StatusText}" FontSize="11.5" Margin="10,0,0,0"
+                                                       Foreground="{StaticResource OkBrush}" VerticalAlignment="Center"
+                                                       Visibility="{Binding IsOn, Converter={StaticResource BoolVis}}"/>
                                         </StackPanel>
-                                        <Button Grid.Column="1" Content="{Binding DataContext.Loc[McpForget], RelativeSource={RelativeSource AncestorType=Window}}"
-                                                Command="{Binding DataContext.ForgetMcpCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                CommandParameter="{Binding}"
-                                                Style="{StaticResource CardButton}" Height="32" Padding="12,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{Binding Hint}" FontSize="12" Foreground="{StaticResource MutedBrush}"
+                                                   TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                        <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                            <Button Content="{Binding DetailsText}" Command="{Binding OpenGuideCommand}"
+                                                    Style="{StaticResource LinkButton}"
+                                                    Visibility="{Binding DetailsText, Converter={StaticResource StrVis}}"/>
+                                            <Button Content="{Binding TokenText}" Command="{Binding SetTokenCommand}"
+                                                    Style="{StaticResource LinkButton}"
+                                                    Visibility="{Binding TokenText, Converter={StaticResource StrVis}}"/>
+                                            <Button Content="{Binding MuteText}" Command="{Binding MuteCommand}"
+                                                    Style="{StaticResource LinkButton}"
+                                                    Visibility="{Binding MuteText, Converter={StaticResource StrVis}}"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                    <Grid Grid.Column="2" VerticalAlignment="Center">
+                                        <Button Content="{Binding ActionText}" Command="{Binding ToggleCommand}"
+                                                Style="{StaticResource AccentCardButton}" MinWidth="122" Height="34"
+                                                Visibility="{Binding IsOn, Converter={StaticResource InvBoolVis}}"/>
+                                        <Button Content="{Binding ActionText}" Command="{Binding ToggleCommand}"
+                                                Style="{StaticResource CardButton}" MinWidth="122" Height="34"
+                                                Visibility="{Binding IsOn, Converter={StaticResource BoolVis}}"/>
                                     </Grid>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <UniformGrid Columns="2"/>
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                    </ItemsControl>
-                </StackPanel>
-            </ScrollViewer>
-            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly"
-                          Visibility="{Binding ShowCatalogList, Converter={StaticResource BoolVis}}">
-                <StackPanel>
-                    <TextBlock Text="{Binding Loc[FilterEmpty]}" TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}"
-                               Margin="2,10,2,10" FontSize="12.5"
-                               Visibility="{Binding ShowFilterEmpty, Converter={StaticResource BoolVis}}"/>
-                    <ItemsControl Style="{StaticResource McpGrid}" ItemsSource="{Binding FilteredMcpRows}"/>
-                </StackPanel>
-            </ScrollViewer>
-        </Grid>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="{Binding Loc[McpCatalogLimited]}" TextWrapping="Wrap" FontSize="12"
+                           Foreground="{StaticResource SubtleBrush}" Margin="2,2,2,10"
+                           Visibility="{Binding ShowCatalogMore, Converter={StaticResource BoolVis}}"/>
+            </StackPanel>
+        </ScrollViewer>
     </DockPanel>
 </Window>

@@ -133,7 +133,7 @@
     <value>Install</value>
   </data>
   <data name="InstallHint" xml:space="preserve">
-    <value>Install Node.js, Docker, OpenCode, DeepSeek and MCP here. Installed means the component is ready; Not installed can be set up with a button. Installation runs in the background, one component at a time.</value>
+    <value>Node.js, Docker, OpenCode, DeepSeek and MCP servers for OpenCode. Installation runs in the background, one component at a time.</value>
   </data>
   <data name="InstallNode" xml:space="preserve">
     <value>Install Node.js</value>
@@ -1435,5 +1435,32 @@ The server is remote. OpenCode rejects its tuple schema, so I send it through a 
   </data>
   <data name="StatusesUpdated" xml:space="preserve">
     <value>Component statuses refreshed.</value>
+  </data>
+  <data name="InstallMissingTitle" xml:space="preserve">
+    <value>Missing components</value>
+  </data>
+  <data name="InstallSubtitle" xml:space="preserve">
+    <value>Components and MCP servers for OpenCode. Installation runs in the background; you can minimize the window.</value>
+  </data>
+  <data name="McpConnected" xml:space="preserve">
+    <value>connected</value>
+  </data>
+  <data name="McpTabAll" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="McpTabInstalled" xml:space="preserve">
+    <value>Installed</value>
+  </data>
+  <data name="McpTabNoKey" xml:space="preserve">
+    <value>No key needed</value>
+  </data>
+  <data name="McpTabHidden" xml:space="preserve">
+    <value>Hidden</value>
+  </data>
+  <data name="McpCatalogLimited" xml:space="preserve">
+    <value>Only part of the catalogue is shown — refine your search.</value>
+  </data>
+  <data name="McpHintLine" xml:space="preserve">
+    <value>Pick a server and click Install. Restart OpenCode after installation.</value>
   </data>
 </root>
