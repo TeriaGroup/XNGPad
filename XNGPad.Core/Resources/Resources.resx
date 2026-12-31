@@ -1553,4 +1553,172 @@ The server is remote. OpenCode rejects its tuple schema, so I send it through a 
   <data name="UpdateDownloaded" xml:space="preserve">
     <value>Update {0} downloaded — it will be installed on the next launch</value>
   </data>
+  <data name="EgressAutoStarted" xml:space="preserve">
+    <value>Bypass is up: exit {0}, IP {1}</value>
+  </data>
+  <data name="ClearGuardEvents" xml:space="preserve">
+    <value>Clear events</value>
+  </data>
+  <data name="GuardCleared" xml:space="preserve">
+    <value>Guard events cleared</value>
+  </data>
+  <data name="GuardClearFailed" xml:space="preserve">
+    <value>Could not clear guard events</value>
+  </data>
+  <data name="BusyClearEvents" xml:space="preserve">
+    <value>Clearing events...</value>
+  </data>
+  <data name="SettingsMaintenance" xml:space="preserve">
+    <value>Maintenance</value>
+  </data>
+  <data name="SettingsMaintenanceHint" xml:space="preserve">
+    <value>Portable update check (SHA-256) and component diagnostics. The report is saved to logs\diagnostics.txt without secrets.</value>
+  </data>
+  <data name="CheckUpdates" xml:space="preserve">
+    <value>Check for updates</value>
+  </data>
+  <data name="BusyUpdateCheck" xml:space="preserve">
+    <value>Checking for updates...</value>
+  </data>
+  <data name="BusyUpdateDownload" xml:space="preserve">
+    <value>Downloading update... {0}%</value>
+  </data>
+  <data name="UpdateLatest" xml:space="preserve">
+    <value>You have the latest version: {0}</value>
+  </data>
+  <data name="UpdateCheckFailed" xml:space="preserve">
+    <value>Could not check or download the update</value>
+  </data>
+  <data name="Diagnostics" xml:space="preserve">
+    <value>Diagnostics</value>
+  </data>
+  <data name="DiagnosticsTitle" xml:space="preserve">
+    <value>XNGPad diagnostics</value>
+  </data>
+  <data name="BusyDiagnostics" xml:space="preserve">
+    <value>Collecting diagnostics...</value>
+  </data>
+  <data name="DiagnosticsSaved" xml:space="preserve">
+    <value>Report saved: {0}</value>
+  </data>
+  <data name="EgressPreferredLabel" xml:space="preserve">
+    <value>Exit:</value>
+  </data>
+  <data name="EgressExitAuto" xml:space="preserve">
+    <value>auto</value>
+  </data>
+  <data name="EgressPreferredSet" xml:space="preserve">
+    <value>Preferred exit: {0}</value>
+  </data>
+  <data name="EgressPreferredFailed" xml:space="preserve">
+    <value>Could not switch the exit</value>
+  </data>
+  <data name="EgressGuardDetails" xml:space="preserve">
+    <value>Model: {0}, exit: {1}, rotations this hour: {2}/{3}</value>
+  </data>
+  <data name="EgressExitStats" xml:space="preserve">
+    <value>Rotations by exit: {0}</value>
+  </data>
+  <data name="SettingsEgressContinueModel" xml:space="preserve">
+    <value>Auto-continue model</value>
+  </data>
+  <data name="SettingsEgressContinueAgent" xml:space="preserve">
+    <value>Auto-continue agent</value>
+  </data>
+  <data name="SettingsEgressContinueHint" xml:space="preserve">
+    <value>Empty — the model is taken from opencode.json. The agent is passed as --agent.</value>
+  </data>
+  <data name="SettingsEgressRotateInterval" xml:space="preserve">
+    <value>Scheduled rotation, min (0 — off)</value>
+  </data>
+  <data name="SettingsEgressMaxHourly" xml:space="preserve">
+    <value>Hourly rotation limit (0 — unlimited)</value>
+  </data>
+  <data name="SettingsEgressNotify" xml:space="preserve">
+    <value>Notifications about IP changes, limits and failures</value>
+  </data>
+  <data name="BusyMcpHealth" xml:space="preserve">
+    <value>Checking MCP...</value>
+  </data>
+  <data name="McpHealthButton" xml:space="preserve">
+    <value>Check MCP</value>
+  </data>
+  <data name="McpHealthTitle" xml:space="preserve">
+    <value>MCP health</value>
+  </data>
+  <data name="McpHealthSummary" xml:space="preserve">
+    <value>MCP: ok {0}, not responding {1}, failed {2}</value>
+  </data>
+  <data name="McpHealthOk" xml:space="preserve">
+    <value>ok</value>
+  </data>
+  <data name="McpHealthSlow" xml:space="preserve">
+    <value>not responding</value>
+  </data>
+  <data name="McpHealthDead" xml:space="preserve">
+    <value>failed</value>
+  </data>
+  <data name="McpHealthDisabled" xml:space="preserve">
+    <value>disabled</value>
+  </data>
+  <data name="McpHealthSkipped" xml:space="preserve">
+    <value>skipped</value>
+  </data>
+  <data name="NotifyIpChanged" xml:space="preserve">
+    <value>New IP: {0} ({1})</value>
+  </data>
+  <data name="BusySettingsTransfer" xml:space="preserve">
+    <value>Saving settings...</value>
+  </data>
+  <data name="ExportSettings" xml:space="preserve">
+    <value>Export settings</value>
+  </data>
+  <data name="ExportSettingsTitle" xml:space="preserve">
+    <value>Export XNGPad settings</value>
+  </data>
+  <data name="ImportSettings" xml:space="preserve">
+    <value>Import settings</value>
+  </data>
+  <data name="ImportSettingsTitle" xml:space="preserve">
+    <value>Import XNGPad settings</value>
+  </data>
+  <data name="SettingsExported" xml:space="preserve">
+    <value>Settings exported (DPAPI encrypted): {0}</value>
+  </data>
+  <data name="SettingsImported" xml:space="preserve">
+    <value>Settings imported and applied</value>
+  </data>
+  <data name="SettingsImportFailed" xml:space="preserve">
+    <value>Could not import settings: the file is damaged or belongs to another user</value>
+  </data>
+  <data name="SaveProfile" xml:space="preserve">
+    <value>Save profile</value>
+  </data>
+  <data name="SaveProfileTitle" xml:space="preserve">
+    <value>Profile name</value>
+  </data>
+  <data name="SaveProfileHint" xml:space="preserve">
+    <value>For example: work, bypass, phone</value>
+  </data>
+  <data name="LoadProfile" xml:space="preserve">
+    <value>Load profile</value>
+  </data>
+  <data name="LoadProfileTitle" xml:space="preserve">
+    <value>Which profile to load?</value>
+  </data>
+  <data name="LoadProfileEmpty" xml:space="preserve">
+    <value>No saved profiles yet</value>
+  </data>
+  <data name="LoadProfileHint" xml:space="preserve">
+    <value>Available profiles: {0}</value>
+  </data>
+  <data name="ProfileSaved" xml:space="preserve">
+    <value>Profile saved: {0}</value>
+  </data>
+  <data name="ProfileLoaded" xml:space="preserve">
+    <value>Profile loaded: {0}</value>
+  </data>
+  <data name="ProfileNotFound" xml:space="preserve">
+    <value>Profile not found: {0}</value>
+  </data>
 </root>

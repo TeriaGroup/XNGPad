@@ -10,7 +10,7 @@ public class UpdateServiceTests
       "name": "XNGPad 9.9.9",
       "assets": [
         {"name": "XNGPad-portable-9.9.9.zip", "browser_download_url": "https://example.com/portable.zip"},
-        {"name": "XNGPad.exe", "browser_download_url": "https://example.com/XNGPad.exe"}
+        {"name": "XNGPad.exe", "browser_download_url": "https://example.com/XNGPad.exe", "digest": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"}
       ]
     }
     """;
@@ -33,6 +33,16 @@ public class UpdateServiceTests
         Assert.Equal("9.9.9", info!.Version);
         Assert.Equal("XNGPad.exe", info.AssetName);
         Assert.Equal("https://example.com/XNGPad.exe", info.DownloadUrl);
+        Assert.Equal("0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef", info.Sha256);
+    }
+
+    [Fact]
+    public void SelectUpdate_RequiresChecksum()
+    {
+        const string noDigest = """
+        {"tag_name": "v9.9.9", "assets": [{"name": "XNGPad.exe", "browser_download_url": "https://example.com/XNGPad.exe"}]}
+        """;
+        Assert.Null(UpdateService.SelectUpdate("1.0.0", noDigest));
     }
 
     [Fact]
@@ -77,6 +87,99 @@ public class UpdateServiceTests
             Assert.Equal("old", File.ReadAllText(exe + ".old"));
             Assert.False(File.Exists(update));
             Assert.False(UpdateService.TryApplyPending(exe, _ => null));
+        }
+        finally
+        {
+            Directory.Delete(dir, recursive: true);
+        }
+    }
+
+    private sealed class BytesHandler(byte[] body) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var response = new HttpResponseMessage(System.Net.HttpStatusCode.OK)
+            {
+                Content = new ByteArrayContent(body)
+            };
+            return Task.FromResult(response);
+        }
+    }
+
+    [Fact]
+    public async Task DownloadAsync_RejectsWrongChecksum()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "xngpad-dl-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            var body = new byte[2048];
+            Random.Shared.NextBytes(body);
+            var info = new UpdateInfo("9.9.9", "v9.9.9", "XNGPad.exe", "https://example.com/XNGPad.exe",
+                new string('0', 64));
+            using var http = new HttpClient(new BytesHandler(body));
+            var target = Path.Combine(dir, "XNGPad.update.exe");
+            var ok = await UpdateService.DownloadAsync(http, info, target);
+            Assert.False(ok);
+            Assert.False(File.Exists(target));
+            Assert.False(File.Exists(target + ".part"));
+        }
+        finally
+        {
+            Directory.Delete(dir, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task DownloadAsync_AcceptsMatchingChecksum()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "xngpad-dl-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            var body = new byte[4096];
+            Random.Shared.NextBytes(body);
+            var hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(body)).ToLowerInvariant();
+            var info = new UpdateInfo("9.9.9", "v9.9.9", "XNGPad.exe", "https://example.com/XNGPad.exe", hash);
+            using var http = new HttpClient(new BytesHandler(body));
+            var target = Path.Combine(dir, "XNGPad.update.exe");
+            var ok = await UpdateService.DownloadAsync(http, info, target);
+            Assert.True(ok);
+            Assert.Equal(body, File.ReadAllBytes(target));
+        }
+        finally
+        {
+            Directory.Delete(dir, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void TryApplyPending_RollsBackWhenNewBuildExits()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "xngpad-rb-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            var exe = Path.Combine(dir, "XNGPad.exe");
+            var update = UpdateService.UpdateFilePath(exe);
+            File.WriteAllText(exe, "old");
+            File.WriteAllText(update, "new");
+            var started = 0;
+            var applied = UpdateService.TryApplyPending(exe, _ =>
+            {
+                started++;
+                return System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                {
+                    FileName = "cmd.exe",
+                    Arguments = "/c exit 1",
+                    UseShellExecute = false,
+                    CreateNoWindow = true
+                });
+            }, TimeSpan.FromSeconds(3));
+            Assert.False(applied);
+            Assert.Equal(1, started);
+            Assert.Equal("old", File.ReadAllText(exe));
+            Assert.False(File.Exists(update));
         }
         finally
         {

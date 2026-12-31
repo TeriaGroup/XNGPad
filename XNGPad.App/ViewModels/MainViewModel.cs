@@ -25,6 +25,9 @@ public partial class MainViewModel : ObservableObject
     private readonly DeepSeekBridgeService _deepseek;
     private readonly DependencyOrchestrator _orchestrator;
     private readonly EgressService _egress;
+    private readonly INotifier? _notifier;
+    private string _notifiedIp = "";
+    private string _notifiedEvent = "";
     private readonly IProcessRunner _runner;
     private AppSettings _settings;
     private DockerKind _dockerKind = DockerKind.Missing;
@@ -51,7 +54,8 @@ public partial class MainViewModel : ObservableObject
         DeepSeekBridgeService deepseek,
         DependencyOrchestrator orchestrator,
         IProcessRunner runner,
-        EgressService? egress = null)
+        EgressService? egress = null,
+        INotifier? notifier = null)
     {
         _docker = docker;
         _searxng = searxng;
@@ -66,6 +70,7 @@ public partial class MainViewModel : ObservableObject
         _orchestrator = orchestrator;
         _runner = runner;
         _egress = egress ?? new EgressService(install);
+        _notifier = notifier;
         IsRu = loc.Language == "ru";
         IsEn = loc.Language == "en";
         foreach (var def in McpCatalog.All.OrderBy(d => d.DisplayName, StringComparer.OrdinalIgnoreCase))
@@ -133,6 +138,12 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] private bool editEgressPreferWiredForSystem = true;
     [ObservableProperty] private string editEgressPhoneInterfaceMetric = "600";
     [ObservableProperty] private string editEgressHealthCheckSeconds = "60";
+    [ObservableProperty] private string editEgressContinueModel = "";
+    [ObservableProperty] private string editEgressContinueAgent = "";
+    [ObservableProperty] private string editEgressPreferredExit = "";
+    [ObservableProperty] private string editEgressRotateIntervalMinutes = "0";
+    [ObservableProperty] private string editEgressMaxRotationsPerHour = "0";
+    [ObservableProperty] private bool editEgressNotify = true;
     [ObservableProperty] private string egressStatusText = "";
     [ObservableProperty] private string egressLevel = "mute";
     [ObservableProperty] private string egressEventsText = "";
@@ -347,6 +358,35 @@ public partial class MainViewModel : ObservableObject
         _ = EnsureConfiguredMermaidAsync();
         _ = IdleRefreshLoop();
         _ = CheckUpdatesAsync();
+        _ = AutoStartEgressAsync();
+    }
+
+    private async Task AutoStartEgressAsync()
+    {
+        if (!_settings.EgressEnabled || Lifetime.IsCancellationRequested)
+            return;
+        try
+        {
+            var ok = await _egress.EnsureStartedAsync(_settings, null, Lifetime.Token);
+            if (!ok || Lifetime.IsCancellationRequested)
+                return;
+            var status = await _egress.GetStatusAsync(_settings, Lifetime.Token);
+            if (!Lifetime.IsCancellationRequested)
+            {
+                ApplyEgressStatus(status);
+                Banner = Loc.Get("EgressAutoStarted",
+                    status.Current,
+                    string.IsNullOrEmpty(status.CurrentIp) ? ":" : status.CurrentIp);
+                BannerLevel = "ok";
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            AppLog.Write("egress autostart failed: " + ex.Message);
+        }
     }
 
     private async Task CheckUpdatesAsync()
@@ -366,9 +406,10 @@ public partial class MainViewModel : ObservableObject
                 return;
             var target = UpdateService.UpdateFilePath(exe);
             using var download = new HttpClient { Timeout = TimeSpan.FromMinutes(20) };
-            if (await UpdateService.DownloadAsync(download, info, target, ct) && !ct.IsCancellationRequested)
+            if (await UpdateService.DownloadAsync(download, info, target, null, ct) && !ct.IsCancellationRequested)
             {
                 AppLog.Write("update downloaded: " + info.Version);
+                Notify(Loc.Get("UpdateDownloaded", info.Version));
                 Banner = Loc.Get("UpdateDownloaded", info.Version);
                 BannerLevel = "info";
             }
@@ -380,6 +421,99 @@ public partial class MainViewModel : ObservableObject
         {
             AppLog.Write("update check failed: " + ex.Message);
         }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanRun))]
+    private async Task CheckUpdatesManualAsync()
+    {
+        await RunBusyAsync("BusyUpdateCheck", async ct =>
+        {
+            var exe = Environment.ProcessPath;
+            if (string.IsNullOrEmpty(exe) || !Path.GetFileName(exe).Equals("XNGPad.exe", StringComparison.OrdinalIgnoreCase))
+            {
+                Banner = Loc.Get("UpdateCheckFailed");
+                BannerLevel = "warn";
+                return;
+            }
+            using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+            var info = await UpdateService.CheckAsync(http, UpdateService.CurrentVersion, ct);
+            if (info == null)
+            {
+                Banner = Loc.Get("UpdateLatest", UpdateService.CurrentVersion);
+                BannerLevel = "ok";
+                return;
+            }
+            var target = UpdateService.UpdateFilePath(exe);
+            var progress = new Progress<double>(p =>
+                BusyText = Loc.Get("BusyUpdateDownload", (int)Math.Round(p * 100)));
+            using var download = new HttpClient { Timeout = TimeSpan.FromMinutes(20) };
+            var ok = await UpdateService.DownloadAsync(download, info, target, progress, ct);
+            if (ok)
+            {
+                AppLog.Write("update downloaded manually: " + info.Version);
+                Banner = Loc.Get("UpdateDownloaded", info.Version);
+                BannerLevel = "ok";
+            }
+            else
+            {
+                Banner = Loc.Get("UpdateCheckFailed");
+                BannerLevel = "err";
+            }
+        });
+    }
+
+    [RelayCommand(CanExecute = nameof(CanRun))]
+    private async Task RunDiagnosticsAsync()
+    {
+        await RunBusyAsync("BusyDiagnostics", async ct =>
+        {
+            var report = await DiagnosticsService.BuildReportAsync(
+                _settings, _egress, _deepseek, _docker, _opencode, _install, ct);
+            var dir = Path.Combine(DeepSeekBridgeService.AppDataDir(), "logs");
+            Directory.CreateDirectory(dir);
+            var path = Path.Combine(dir, "diagnostics.txt");
+            await File.WriteAllTextAsync(path, report, ct);
+            AppLog.Write("diagnostics saved: " + path);
+            Banner = Loc.Get("DiagnosticsSaved", path);
+            BannerLevel = "ok";
+            _dialogs.ShowLog(Loc.Get("DiagnosticsTitle"), report);
+        });
+    }
+
+    [RelayCommand(CanExecute = nameof(CanRun))]
+    private async Task SetPreferredExit(string? exit)
+    {
+        if (!_settings.EgressEnabled)
+            return;
+        var value = EgressService.NormalizePreferredExit(exit);
+        var ok = await _egress.SetPreferredExitAsync(_settings, value, Lifetime.Token);
+        _settings.EgressPreferredExit = value;
+        EditEgressPreferredExit = value;
+        _settingsService.Save(_settings);
+        var status = await _egress.GetStatusAsync(_settings, Lifetime.Token);
+        ApplyEgressStatus(status);
+        var label = value.Length == 0 ? Loc.Get("EgressExitAuto") : value;
+        Banner = Loc.Get(ok ? "EgressPreferredSet" : "EgressPreferredFailed", label);
+        BannerLevel = ok ? "ok" : "warn";
+    }
+
+    [RelayCommand(CanExecute = nameof(CanRun))]
+    private async Task ClearGuardEventsAsync()
+    {
+        await RunBusyAsync("BusyClearEvents", async ct =>
+        {
+            if (!_settings.EgressEnabled || !(await _egress.IsRunningAsync(_settings, ct)))
+            {
+                Banner = Loc.Get("EgressNotRunning");
+                BannerLevel = "warn";
+                return;
+            }
+            var ok = await _egress.ClearGuardEventsAsync(_settings, ct);
+            var status = await _egress.GetStatusAsync(_settings, ct);
+            ApplyEgressStatus(status);
+            Banner = Loc.Get(ok ? "GuardCleared" : "GuardClearFailed");
+            BannerLevel = ok ? "ok" : "warn";
+        });
     }
 
     private async Task IdleRefreshLoop()
@@ -638,6 +772,120 @@ public partial class MainViewModel : ObservableObject
         });
     }
 
+    [RelayCommand(CanExecute = nameof(CanRun))]
+    private async Task ExportSettingsAsync()
+    {
+        var path = _dialogs.AskSaveFile(Loc.Get("ExportSettingsTitle"), "XNGPad settings (*.xngpad)|*.xngpad");
+        if (string.IsNullOrWhiteSpace(path))
+            return;
+        await RunBusyAsync("BusySettingsTransfer", async _ =>
+        {
+            await Task.Run(() => SettingsTransferService.Export(_settings, path));
+            Banner = Loc.Get("SettingsExported", path);
+            BannerLevel = "ok";
+        });
+    }
+
+    [RelayCommand(CanExecute = nameof(CanRun))]
+    private async Task ImportSettingsAsync()
+    {
+        var path = _dialogs.AskOpenFile(Loc.Get("ImportSettingsTitle"), "XNGPad settings (*.xngpad)|*.xngpad");
+        if (string.IsNullOrWhiteSpace(path))
+            return;
+        await RunBusyAsync("BusySettingsTransfer", async _ =>
+        {
+            AppSettings imported;
+            try
+            {
+                imported = await Task.Run(() => SettingsTransferService.Import(path));
+            }
+            catch (Exception ex)
+            {
+                AppLog.Write("import settings failed: " + ex.Message);
+                Banner = Loc.Get("SettingsImportFailed");
+                BannerLevel = "err";
+                return;
+            }
+            _settings = imported;
+            _settingsService.Save(_settings);
+            OpenSettings();
+            await SaveSettingsAsync();
+            Banner = Loc.Get("SettingsImported");
+            BannerLevel = "ok";
+        });
+    }
+
+    [RelayCommand(CanExecute = nameof(CanRun))]
+    private async Task SaveProfileAsync()
+    {
+        var name = _dialogs.AskSecret(Loc.Get("SaveProfileTitle"), Loc.Get("SaveProfileHint"), null);
+        if (string.IsNullOrWhiteSpace(name))
+            return;
+        await RunBusyAsync("BusySettingsTransfer", async _ =>
+        {
+            var path = await Task.Run(() => SettingsTransferService.SaveProfile(name, _settings));
+            Banner = Loc.Get("ProfileSaved", SettingsTransferService.SanitizeName(name));
+            BannerLevel = "ok";
+        });
+    }
+
+    [RelayCommand(CanExecute = nameof(CanRun))]
+    private async Task LoadProfileAsync()
+    {
+        var profiles = SettingsTransferService.ListProfiles();
+        var hint = profiles.Count == 0
+            ? Loc.Get("LoadProfileEmpty")
+            : Loc.Get("LoadProfileHint", string.Join(", ", profiles));
+        var name = _dialogs.AskSecret(Loc.Get("LoadProfileTitle"), hint, null);
+        if (string.IsNullOrWhiteSpace(name))
+            return;
+        var loaded = SettingsTransferService.LoadProfile(name);
+        if (loaded == null)
+        {
+            Banner = Loc.Get("ProfileNotFound", SettingsTransferService.SanitizeName(name));
+            BannerLevel = "warn";
+            return;
+        }
+        await RunBusyAsync("BusySettingsTransfer", async _ =>
+        {
+            _settings = loaded;
+            _settingsService.Save(_settings);
+            OpenSettings();
+            await SaveSettingsAsync();
+            Banner = Loc.Get("ProfileLoaded", SettingsTransferService.SanitizeName(name));
+            BannerLevel = "ok";
+        });
+    }
+
+    [RelayCommand(CanExecute = nameof(CanRun))]
+    private async Task CheckMcpHealthAsync()
+    {
+        await RunBusyAsync("BusyMcpHealth", async ct =>
+        {
+            var cfg = _opencode.ResolvePath(_settings.OpenCodeConfigPath);
+            var items = await Task.Run(() => _opencode.CheckMcpHealth(cfg), ct);
+            var ok = items.Count(i => i.State == "ok");
+            var slow = items.Count(i => i.State == "slow");
+            var dead = items.Count(i => i.State == "dead");
+            var lines = new List<string> { Loc.Get("McpHealthSummary", ok, slow, dead) };
+            foreach (var item in items)
+            {
+                var stateKey = item.State switch
+                {
+                    "ok" => "McpHealthOk",
+                    "slow" => "McpHealthSlow",
+                    "dead" => "McpHealthDead",
+                    "disabled" => "McpHealthDisabled",
+                    _ => "McpHealthSkipped"
+                };
+                lines.Add($"{item.Id}: {Loc.Get(stateKey)}{(item.Detail.Length > 0 ? " (" + item.Detail + ")" : "")}");
+            }
+            Banner = Loc.Get("McpHealthSummary", ok, slow, dead);
+            BannerLevel = dead > 0 ? "warn" : "ok";
+            _dialogs.ShowLog(Loc.Get("McpHealthTitle"), string.Join(Environment.NewLine, lines));
+        });
+    }
+
     [RelayCommand]
     private async Task ToggleOpenCode()
     {
@@ -878,6 +1126,12 @@ public partial class MainViewModel : ObservableObject
         EditEgressPreferWiredForSystem = _settings.EgressPreferWiredForSystem;
         EditEgressPhoneInterfaceMetric = Math.Clamp(_settings.EgressPhoneInterfaceMetric > 0 ? _settings.EgressPhoneInterfaceMetric : 600, 1, 9999).ToString();
         EditEgressHealthCheckSeconds = Math.Clamp(_settings.EgressHealthCheckSeconds, 0, 3600).ToString();
+        EditEgressContinueModel = _settings.EgressContinueModel ?? "";
+        EditEgressContinueAgent = _settings.EgressContinueAgent ?? "";
+        EditEgressPreferredExit = EgressService.NormalizePreferredExit(_settings.EgressPreferredExit);
+        EditEgressRotateIntervalMinutes = Math.Clamp(_settings.EgressRotateIntervalMinutes, 0, 1440).ToString();
+        EditEgressMaxRotationsPerHour = Math.Clamp(_settings.EgressMaxRotationsPerHour, 0, 1000).ToString();
+        EditEgressNotify = _settings.EgressNotify;
         var lang = _settings.Language ?? "";
         EditLanguageIndex = lang.StartsWith("ru", StringComparison.OrdinalIgnoreCase) ? 1
             : lang.StartsWith("en", StringComparison.OrdinalIgnoreCase) ? 2
@@ -1640,6 +1894,13 @@ public partial class MainViewModel : ObservableObject
         _settings.EgressPreferWiredForSystem = EditEgressPreferWiredForSystem;
         _settings.EgressPhoneInterfaceMetric = int.TryParse(EditEgressPhoneInterfaceMetric.Trim(), out var phoneMetric) ? Math.Clamp(phoneMetric, 1, 9999) : 600;
         _settings.EgressHealthCheckSeconds = int.TryParse(EditEgressHealthCheckSeconds.Trim(), out var healthCheck) ? Math.Clamp(healthCheck, 0, 3600) : 60;
+        _settings.EgressContinueModel = EditEgressContinueModel.Trim();
+        _settings.EgressContinueAgent = EditEgressContinueAgent.Trim();
+        _settings.EgressPreferredExit = EgressService.NormalizePreferredExit(EditEgressPreferredExit);
+        _settings.EgressRotateIntervalMinutes = int.TryParse(EditEgressRotateIntervalMinutes.Trim(), out var rotateInterval) ? Math.Clamp(rotateInterval, 0, 1440) : 0;
+        _settings.EgressMaxRotationsPerHour = int.TryParse(EditEgressMaxRotationsPerHour.Trim(), out var maxHourly) ? Math.Clamp(maxHourly, 0, 1000) : 0;
+        _settings.EgressNotify = EditEgressNotify;
+        EditEgressPreferredExit = _settings.EgressPreferredExit;
         EditEgressExitOrder = string.Join(", ", _settings.EgressExitOrder);
         EditEgressPhoneInterfaceMetric = _settings.EgressPhoneInterfaceMetric.ToString();
         EditEgressHealthCheckSeconds = _settings.EgressHealthCheckSeconds.ToString();
@@ -2288,14 +2549,36 @@ public partial class MainViewModel : ObservableObject
                 + Environment.NewLine
                 + (string.IsNullOrWhiteSpace(status.GuardLastEvent)
                     ? Loc.Get("EgressNoEventYet")
-                    : Loc.Get("EgressLastEvent", status.GuardLastEvent));
+                    : Loc.Get("EgressLastEvent", status.GuardLastEvent))
+                + Environment.NewLine
+                + Loc.Get("EgressGuardDetails",
+                    string.IsNullOrWhiteSpace(status.GuardModel) ? "default" : status.GuardModel,
+                    string.IsNullOrWhiteSpace(status.PreferredExit) ? Loc.Get("EgressExitAuto") : status.PreferredExit,
+                    status.HourlyRotations,
+                    status.MaxRotationsPerHour > 0 ? status.MaxRotationsPerHour.ToString() : "∞");
             EgressTorText = status.TorBootstrap >= 0
                 ? Loc.Get("EgressTorBootstrap", status.TorBootstrap)
                 : Loc.Get("EgressTorNoControl");
+            if (_settings.EgressNotify)
+            {
+                if (status.CurrentIp.Length > 0 && _notifiedIp.Length == 0)
+                    _notifiedIp = status.CurrentIp;
+                else if (status.CurrentIp.Length > 0 && _notifiedIp != status.CurrentIp)
+                {
+                    _notifiedIp = status.CurrentIp;
+                    Notify(Loc.Get("NotifyIpChanged", status.Current, status.CurrentIp));
+                }
+                if (status.GuardLastEvent.Length > 0 && status.GuardLastEvent != _notifiedEvent)
+                {
+                    _notifiedEvent = status.GuardLastEvent;
+                    Notify(status.GuardLastEvent);
+                }
+            }
             var rotations = status.RotateLog ?? [];
-            EgressRotateLogText = rotations.Count == 0
+            EgressRotateLogText = (rotations.Count == 0
                 ? Loc.Get("EgressRotateLogEmpty")
-                : string.Join(Environment.NewLine, rotations);
+                : string.Join(Environment.NewLine, rotations))
+                + (string.IsNullOrWhiteSpace(status.ExitStats) ? "" : Environment.NewLine + Loc.Get("EgressExitStats", status.ExitStats));
         }
         else
         {
@@ -2313,6 +2596,20 @@ public partial class MainViewModel : ObservableObject
         EgressEventsText = events.Count == 0
             ? Loc.Get("EgressNoEvents")
             : string.Join(Environment.NewLine, events);
+    }
+
+    private void Notify(string message)
+    {
+        if (!_settings.EgressNotify || string.IsNullOrWhiteSpace(message))
+            return;
+        try
+        {
+            _notifier?.Notify("XNGPad", message);
+            AppLog.Write("notify: " + message);
+        }
+        catch
+        {
+        }
     }
 
         private void ApplyPhoneTraffic(PhoneTrafficStatus? traffic)

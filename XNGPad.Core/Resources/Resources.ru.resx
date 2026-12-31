@@ -1553,4 +1553,172 @@ redis://:PASSWORD@HOST:6379
   <data name="UpdateDownloaded" xml:space="preserve">
     <value>Обновление {0} скачано — установится при следующем запуске</value>
   </data>
+  <data name="EgressAutoStarted" xml:space="preserve">
+    <value>Обходы подняты: выход {0}, IP {1}</value>
+  </data>
+  <data name="ClearGuardEvents" xml:space="preserve">
+    <value>Очистить события</value>
+  </data>
+  <data name="GuardCleared" xml:space="preserve">
+    <value>События guard очищены</value>
+  </data>
+  <data name="GuardClearFailed" xml:space="preserve">
+    <value>Не удалось очистить события guard</value>
+  </data>
+  <data name="BusyClearEvents" xml:space="preserve">
+    <value>Очищаю события...</value>
+  </data>
+  <data name="SettingsMaintenance" xml:space="preserve">
+    <value>Обслуживание</value>
+  </data>
+  <data name="SettingsMaintenanceHint" xml:space="preserve">
+    <value>Проверка обновлений portable-версии (SHA-256) и диагностика компонентов. Отчёт сохраняется в logs\diagnostics.txt без секретов.</value>
+  </data>
+  <data name="CheckUpdates" xml:space="preserve">
+    <value>Проверить обновления</value>
+  </data>
+  <data name="BusyUpdateCheck" xml:space="preserve">
+    <value>Проверяю обновления...</value>
+  </data>
+  <data name="BusyUpdateDownload" xml:space="preserve">
+    <value>Скачиваю обновление... {0}%</value>
+  </data>
+  <data name="UpdateLatest" xml:space="preserve">
+    <value>Установлена последняя версия: {0}</value>
+  </data>
+  <data name="UpdateCheckFailed" xml:space="preserve">
+    <value>Не удалось проверить или скачать обновление</value>
+  </data>
+  <data name="Diagnostics" xml:space="preserve">
+    <value>Диагностика</value>
+  </data>
+  <data name="DiagnosticsTitle" xml:space="preserve">
+    <value>Диагностика XNGPad</value>
+  </data>
+  <data name="BusyDiagnostics" xml:space="preserve">
+    <value>Собираю диагностику...</value>
+  </data>
+  <data name="DiagnosticsSaved" xml:space="preserve">
+    <value>Отчёт сохранён: {0}</value>
+  </data>
+  <data name="EgressPreferredLabel" xml:space="preserve">
+    <value>Выход:</value>
+  </data>
+  <data name="EgressExitAuto" xml:space="preserve">
+    <value>авто</value>
+  </data>
+  <data name="EgressPreferredSet" xml:space="preserve">
+    <value>Предпочтительный выход: {0}</value>
+  </data>
+  <data name="EgressPreferredFailed" xml:space="preserve">
+    <value>Не удалось переключить выход</value>
+  </data>
+  <data name="EgressGuardDetails" xml:space="preserve">
+    <value>Модель: {0}, выход: {1}, ротаций за час: {2}/{3}</value>
+  </data>
+  <data name="EgressExitStats" xml:space="preserve">
+    <value>Ротации по выходам: {0}</value>
+  </data>
+  <data name="SettingsEgressContinueModel" xml:space="preserve">
+    <value>Модель автопродолжения</value>
+  </data>
+  <data name="SettingsEgressContinueAgent" xml:space="preserve">
+    <value>Агент автопродолжения</value>
+  </data>
+  <data name="SettingsEgressContinueHint" xml:space="preserve">
+    <value>Пусто — модель берётся из opencode.json. Агент передаётся флагом --agent.</value>
+  </data>
+  <data name="SettingsEgressRotateInterval" xml:space="preserve">
+    <value>Ротация по таймеру, мин (0 — выкл.)</value>
+  </data>
+  <data name="SettingsEgressMaxHourly" xml:space="preserve">
+    <value>Лимит ротаций в час (0 — без лимита)</value>
+  </data>
+  <data name="SettingsEgressNotify" xml:space="preserve">
+    <value>Уведомления о смене IP, лимитах и сбоях</value>
+  </data>
+  <data name="BusyMcpHealth" xml:space="preserve">
+    <value>Проверяю MCP...</value>
+  </data>
+  <data name="McpHealthButton" xml:space="preserve">
+    <value>Проверить MCP</value>
+  </data>
+  <data name="McpHealthTitle" xml:space="preserve">
+    <value>Проверка MCP</value>
+  </data>
+  <data name="McpHealthSummary" xml:space="preserve">
+    <value>MCP: работает {0}, не отвечает {1}, упало {2}</value>
+  </data>
+  <data name="McpHealthOk" xml:space="preserve">
+    <value>работает</value>
+  </data>
+  <data name="McpHealthSlow" xml:space="preserve">
+    <value>не отвечает</value>
+  </data>
+  <data name="McpHealthDead" xml:space="preserve">
+    <value>упал</value>
+  </data>
+  <data name="McpHealthDisabled" xml:space="preserve">
+    <value>выключен</value>
+  </data>
+  <data name="McpHealthSkipped" xml:space="preserve">
+    <value>пропущен</value>
+  </data>
+  <data name="NotifyIpChanged" xml:space="preserve">
+    <value>Новый IP: {0} ({1})</value>
+  </data>
+  <data name="BusySettingsTransfer" xml:space="preserve">
+    <value>Сохраняю настройки...</value>
+  </data>
+  <data name="ExportSettings" xml:space="preserve">
+    <value>Экспорт настроек</value>
+  </data>
+  <data name="ExportSettingsTitle" xml:space="preserve">
+    <value>Экспорт настроек XNGPad</value>
+  </data>
+  <data name="ImportSettings" xml:space="preserve">
+    <value>Импорт настроек</value>
+  </data>
+  <data name="ImportSettingsTitle" xml:space="preserve">
+    <value>Импорт настроек XNGPad</value>
+  </data>
+  <data name="SettingsExported" xml:space="preserve">
+    <value>Настройки экспортированы (зашифрованы DPAPI): {0}</value>
+  </data>
+  <data name="SettingsImported" xml:space="preserve">
+    <value>Настройки импортированы и применены</value>
+  </data>
+  <data name="SettingsImportFailed" xml:space="preserve">
+    <value>Не удалось импортировать настройки: файл повреждён или создан другим пользователем</value>
+  </data>
+  <data name="SaveProfile" xml:space="preserve">
+    <value>Сохранить профиль</value>
+  </data>
+  <data name="SaveProfileTitle" xml:space="preserve">
+    <value>Имя профиля</value>
+  </data>
+  <data name="SaveProfileHint" xml:space="preserve">
+    <value>Например: работа, обходы, телефон</value>
+  </data>
+  <data name="LoadProfile" xml:space="preserve">
+    <value>Загрузить профиль</value>
+  </data>
+  <data name="LoadProfileTitle" xml:space="preserve">
+    <value>Какой профиль загрузить?</value>
+  </data>
+  <data name="LoadProfileEmpty" xml:space="preserve">
+    <value>Сохранённых профилей пока нет</value>
+  </data>
+  <data name="LoadProfileHint" xml:space="preserve">
+    <value>Доступные профили: {0}</value>
+  </data>
+  <data name="ProfileSaved" xml:space="preserve">
+    <value>Профиль сохранён: {0}</value>
+  </data>
+  <data name="ProfileLoaded" xml:space="preserve">
+    <value>Профиль загружен: {0}</value>
+  </data>
+  <data name="ProfileNotFound" xml:space="preserve">
+    <value>Профиль не найден: {0}</value>
+  </data>
 </root>

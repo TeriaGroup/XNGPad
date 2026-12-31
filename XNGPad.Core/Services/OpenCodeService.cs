@@ -10,6 +10,8 @@ namespace XNGPad.Core.Services;
 
 public sealed record McpSecret(string Id, string Key, string Value, string Place);
 
+public sealed record McpHealthItem(string Id, string State, string Detail);
+
 public sealed class OpenCodeService
 {
     private static readonly JsonSerializerOptions WriteOptions = new()
@@ -223,6 +225,97 @@ public sealed class OpenCodeService
         WriteBackup(path);
         AtomicWrite(path, root.ToJsonString(WriteOptions) + Environment.NewLine);
         return failed.OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToList();
+    }
+
+    /// <summary>
+    /// Probes every enabled MCP server from opencode.json with a real
+    /// initialize handshake (local stdio) or an HTTP request (remote).
+    /// Returns one item per configured server; nothing is modified.
+    /// </summary>
+    public IReadOnlyList<McpHealthItem> CheckMcpHealth(string path, int timeoutMs = 6000)
+    {
+        var results = new List<McpHealthItem>();
+        if (!File.Exists(path) || !TryParseObject(ReadConfig(path), out var root) || root == null)
+            return results;
+        if (root["mcp"] is not JsonObject mcp)
+            return results;
+        var local = new List<(string Id, JsonObject Node)>();
+        var remote = new List<(string Id, JsonObject Node)>();
+        foreach (var entry in mcp)
+        {
+            if (entry.Value is not JsonObject node || entry.Key.Length == 0)
+                continue;
+            var enabled = !(node["enabled"] is JsonValue en && en.TryGetValue<bool>(out var on) && !on);
+            if (!enabled)
+            {
+                results.Add(new McpHealthItem(entry.Key, "disabled", ""));
+                continue;
+            }
+            if (node["command"] is JsonArray cmd && cmd.Count > 0)
+            {
+                if (SkipProbe(entry.Key, cmd))
+                {
+                    results.Add(new McpHealthItem(entry.Key, "skipped", ""));
+                    continue;
+                }
+                local.Add((entry.Key, node));
+            }
+            else if (node["url"] is JsonValue urlValue && urlValue.TryGetValue<string>(out var url) && url.Length > 0)
+            {
+                remote.Add((entry.Key, node));
+            }
+            else
+            {
+                results.Add(new McpHealthItem(entry.Key, "dead", "no command or url"));
+            }
+        }
+
+        foreach (var item in local)
+        {
+            var kind = Probe(item.Node, timeoutMs);
+            results.Add(new McpHealthItem(item.Id, kind switch
+            {
+                ProbeKind.Ok => "ok",
+                ProbeKind.Slow => "slow",
+                _ => "dead"
+            }, ""));
+        }
+
+        if (remote.Count > 0)
+        {
+            using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromMilliseconds(Math.Max(1000, timeoutMs)) };
+            var tasks = remote.Select(async item =>
+            {
+                try
+                {
+                    var url = item.Node["url"]!.GetValue<string>();
+                    using var request = new System.Net.Http.HttpRequestMessage(System.Net.Http.HttpMethod.Post, url);
+                    request.Content = new System.Net.Http.StringContent(
+                        """{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"xngpad","version":"1.5.5"}}}""",
+                        Encoding.UTF8, "application/json");
+                    request.Headers.Accept.ParseAdd("application/json, text/event-stream");
+                    if (item.Node["headers"] is JsonObject headers)
+                    {
+                        foreach (var h in headers)
+                        {
+                            if (h.Value is JsonValue hv && hv.TryGetValue<string>(out var htext))
+                                request.Headers.TryAddWithoutValidation(h.Key, htext);
+                        }
+                    }
+                    using var response = await http.SendAsync(request).ConfigureAwait(false);
+                    var code = (int)response.StatusCode;
+                    return new McpHealthItem(item.Id, code < 500 ? "ok" : "slow", "HTTP " + code);
+                }
+                catch (Exception ex) when (ex is not OutOfMemoryException)
+                {
+                    return new McpHealthItem(item.Id, "dead", ex.GetType().Name);
+                }
+            }).ToArray();
+            Task.WaitAll(tasks);
+            results.AddRange(tasks.Select(t => t.Result));
+        }
+
+        return results.OrderBy(r => r.Id, StringComparer.OrdinalIgnoreCase).ToList();
     }
 
     private enum ProbeKind { Ok, Dead, Slow }

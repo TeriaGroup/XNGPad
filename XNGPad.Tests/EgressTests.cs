@@ -330,4 +330,47 @@ public class EgressTests
         const string line = "egress started on 127.0.0.1:18087, exit warp";
         Assert.Equal(line, LogRedaction.Redact(line));
     }
+
+
+    [Fact]
+    public void ResolveContinueModel_PrefersExplicitSetting()
+    {
+        var explicitModel = new AppSettings { EgressContinueModel = "  openai/gpt-5  " };
+        Assert.Equal("openai/gpt-5", EgressService.ResolveContinueModel(explicitModel));
+        var fallback = new AppSettings { EgressContinueModel = "" };
+        Assert.NotNull(EgressService.ResolveContinueModel(fallback));
+    }
+
+    [Theory]
+    [InlineData("warp", "warp")]
+    [InlineData(" TOR ", "tor")]
+    [InlineData("proxies", "proxies")]
+    [InlineData("phone", "phone")]
+    [InlineData("bogus", "")]
+    [InlineData(null, "")]
+    public void NormalizePreferredExit_AcceptsKnownExits(string? input, string expected)
+    {
+        Assert.Equal(expected, EgressService.NormalizePreferredExit(input));
+    }
+
+    [Fact]
+    public void BuildConfigJson_IncludesGuardAndRotationPolicy()
+    {
+        var settings = new AppSettings
+        {
+            EgressEnabled = true,
+            EgressContinueModel = "xai/grok-4.6",
+            EgressContinueAgent = "build",
+            EgressPreferredExit = "tor",
+            EgressRotateIntervalMinutes = 15,
+            EgressMaxRotationsPerHour = 4
+        };
+        using var doc = JsonDocument.Parse(EgressService.BuildConfigJson(settings, "tok"));
+        var root = doc.RootElement;
+        Assert.Equal("xai/grok-4.6", root.GetProperty("opencode_model").GetString());
+        Assert.Equal("build", root.GetProperty("opencode_agent").GetString());
+        Assert.Equal("tor", root.GetProperty("preferred_exit").GetString());
+        Assert.Equal(900, root.GetProperty("rotate_interval_seconds").GetInt32());
+        Assert.Equal(4, root.GetProperty("max_rotations_per_hour").GetInt32());
+    }
 }

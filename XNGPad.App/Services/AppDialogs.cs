@@ -77,4 +77,28 @@ public sealed class AppDialogs : IAppDialogs
         };
         w.ShowDialog();
     }
+
+    public string? AskSaveFile(string title, string filter)
+    {
+        var dialog = new Microsoft.Win32.SaveFileDialog
+        {
+            Title = title,
+            Filter = filter,
+            OverwritePrompt = true,
+            InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)
+        };
+        return dialog.ShowDialog(DialogOwner) == true ? dialog.FileName : null;
+    }
+
+    public string? AskOpenFile(string title, string filter)
+    {
+        var dialog = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = title,
+            Filter = filter,
+            CheckFileExists = true,
+            InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)
+        };
+        return dialog.ShowDialog(DialogOwner) == true ? dialog.FileName : null;
+    }
 }

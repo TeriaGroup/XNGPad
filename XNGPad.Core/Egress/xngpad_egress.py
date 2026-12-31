@@ -315,6 +315,7 @@ class ExitPool:
         self.last_rotate = 0
         self.last_verify = 0
         self.rotate_history: list[dict] = []
+        self._rotate_times: list[float] = []
         self.phone_tx = 0
         self.phone_rx = 0
         self.phone_day = time.strftime("%Y-%m-%d")
@@ -829,6 +830,35 @@ class ExitPool:
                 LOG.debug("verify via %s failed", url, exc_info=True)
         return ""
 
+    def hourly_rotations(self) -> int:
+        cutoff = now() - 3600
+        with self._lock:
+            return sum(1 for t in self.rotate_history if int(t.get("time") or 0) >= cutoff)
+
+    def exit_stats(self) -> dict:
+        with self._lock:
+            counts: dict[str, int] = {}
+            for item in self.rotate_history:
+                label = str(item.get("exit") or "?")
+                counts[label] = counts.get(label, 0) + 1
+            return counts
+
+    def _interval_loop(self, stop_event: threading.Event, interval_seconds: float) -> None:
+        """Rotates the exit on a fixed schedule while the sidecar is running."""
+        while not stop_event.is_set():
+            if stop_event.wait(min(30.0, interval_seconds)):
+                return
+            try:
+                last = int(self.last_rotate or 0)
+                if last and now() - last < interval_seconds:
+                    continue
+                LOG.info("interval rotation: %.0fs elapsed", interval_seconds)
+                result = self.rotate()
+                if not result.get("ok"):
+                    LOG.warning("interval rotation failed: %s", result.get("message"))
+            except Exception:
+                LOG.exception("interval rotation error")
+
     def rotate(self) -> dict:
         if not self._rotate_lock.acquire(blocking=False):
             with self._lock:
@@ -849,16 +879,27 @@ class ExitPool:
             if not all_count:
                 return {"ok": False, "message": "no exits configured", "current": proxy_label(self.current),
                         "current_ip": self.current_ip, "entries": 0}
+            max_hourly = int(self.config.get("max_rotations_per_hour") or 0)
+            if max_hourly > 0 and self.hourly_rotations() >= max_hourly:
+                LOG.warning("rotation skipped: hourly limit %s reached", max_hourly)
+                return {"ok": False, "message": "hourly rotation limit reached",
+                        "current": proxy_label(self.current), "current_ip": self.current_ip,
+                        "entries": all_count}
             if not entries:
                 # Everything is blacklisted; give the pool another chance.
                 self.blacklist.clear()
                 entries = list(self._entries)
             old_ip = self.current_ip
             order = [str(x).strip().lower() for x in (self.config.get("exit_order") or [])]
+            preferred = str(self.config.get("preferred_exit") or "").strip().lower()
+            if preferred not in ("warp", "tor", "phone", "proxies"):
+                preferred = ""
 
             def priority(entry: dict) -> int:
                 label = proxy_label(entry).lower()
                 key = label if label in ("warp", "tor", "phone") else "proxies"
+                if preferred and key == preferred:
+                    return -1
                 return order.index(key) if key in order else len(order) + 1
 
             # Always try exits in configured priority order. A reconnectable
@@ -1040,6 +1081,11 @@ class ExitPool:
                 "tor_bootstrap": self.tor_bootstrap_percent(),
                 "exits": [proxy_label(e) for e in self._entries[:50]],
                 "phone_traffic": self.phone_traffic_status(),
+                "preferred_exit": str(self.config.get("preferred_exit") or ""),
+                "exit_stats": self.exit_stats(),
+                "hourly_rotations": self.hourly_rotations(),
+                "max_rotations_per_hour": int(self.config.get("max_rotations_per_hour") or 0),
+                "rotate_interval_seconds": int(self.config.get("rotate_interval_seconds") or 0),
             }
 
 
@@ -1271,6 +1317,21 @@ class ControlHandler(socketserver.StreamRequestHandler):
                 self._json(200, pool.rotate())
             elif method == "POST" and path == "/refresh":
                 self._json(200, pool.refresh())
+            elif method == "POST" and path == "/preferred":
+                query = urllib.parse.parse_qs(parts[1].partition("?")[2])
+                value = (query.get("exit") or [""])[0].strip().lower()
+                if value not in ("", "warp", "tor", "phone", "proxies"):
+                    self._json(400, {"ok": False, "message": "unknown exit"})
+                    return
+                with pool._lock:
+                    pool.config["preferred_exit"] = value
+                LOG.info("preferred exit set to %s", value or "auto")
+                self._json(200, {"ok": True, "preferred_exit": value})
+            elif method == "POST" and path == "/guard/clear":
+                guard = getattr(server, "guard", None)
+                if guard is not None:
+                    guard.clear_events()
+                self._json(200, {"ok": True})
             elif method == "POST" and path == "/shutdown":
                 self._json(200, {"ok": True})
                 threading.Thread(target=server.shutdown_requested, daemon=True).start()  # type: ignore[attr-defined]
@@ -1338,6 +1399,12 @@ def main(argv: list[str] | None = None) -> int:
 
     if guard is not None and config.get("watch_logs"):
         guard.start()
+
+    rotate_interval = float(config.get("rotate_interval_seconds") or 0)
+    if rotate_interval > 0:
+        threading.Thread(target=pool._interval_loop,
+                         args=(stop_event, rotate_interval),
+                         daemon=True, name="interval-rotate").start()
 
     health_seconds = float(config.get("health_check_seconds") or 0)
     if health_seconds > 0:

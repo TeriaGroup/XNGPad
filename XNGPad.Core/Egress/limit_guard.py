@@ -72,6 +72,7 @@ class LimitGuard:
         self.cli = str(config.get("opencode_cli") or "").strip()
         self.cwd = str(config.get("opencode_cwd") or "").strip()
         self.model = str(config.get("opencode_model") or "").strip()
+        self.agent = str(config.get("opencode_agent") or "").strip()
         self.dedupe_seconds = float(config.get("guard_dedupe_seconds", 20))
         self._recent_signals: dict[str, float] = {}
 
@@ -92,11 +93,25 @@ class LimitGuard:
         try:
             if self._events_path().is_file():
                 data = json.loads(self._events_path().read_text(encoding="utf-8"))
+                cutoff = time.time() - 24 * 3600
                 for item in data[-80:]:
-                    if isinstance(item, dict) and item.get("text"):
-                        self.events.append(item)
+                    if not isinstance(item, dict) or not item.get("text"):
+                        continue
+                    text = str(item.get("text") or "")
+                    # Drop known stale errors from older builds and events
+                    # older than a day so the card shows current state.
+                    if "Unrecognized flag: --prompt" in text:
+                        continue
+                    if int(item.get("time") or 0) < cutoff:
+                        continue
+                    self.events.append(item)
         except Exception:
             LOG.debug("failed to load guard events", exc_info=True)
+
+    def clear_events(self) -> None:
+        with self._lock:
+            self.events.clear()
+        self._save_events()
 
     def _save_events(self) -> None:
         try:
@@ -246,6 +261,8 @@ class LimitGuard:
         args = [self.cli, "run", "--session", session, "--auto"]
         if self.model:
             args += ["--model", self.model]
+        if self.agent:
+            args += ["--agent", self.agent]
         args.append("continue")
         self._record("continue", "sending continue to session" + (f" ({self.model})" if self.model else ""),
                      session=session)
@@ -302,6 +319,7 @@ class LimitGuard:
             "watching": len(self.watch),
             "cli": bool(self.cli),
             "model": self.model,
+            "agent": self.agent,
             "session_attempts": {k: len(v) for k, v in self._continue_attempts.items()},
             "events_total": len(events),
             "last_event": events[-1] if events else None,

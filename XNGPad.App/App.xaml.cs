@@ -91,6 +91,7 @@ public partial class App : Application
         }
 
         var dialogs = new AppDialogs(loc);
+        using var notifier = new TrayNotifier();
         var vm = new MainViewModel(
             docker,
             searxng,
@@ -104,7 +105,8 @@ public partial class App : Application
             deepseek,
             orchestrator,
             runner,
-            egress);
+            egress,
+            notifier);
         var window = new MainWindow(vm);
         dialogs.Owner = window;
         ShutdownMode = ShutdownMode.OnExplicitShutdown;
@@ -131,6 +133,7 @@ public partial class App : Application
             Shutdown();
         };
         window.Show();
+        UpdateService.MarkStarted();
         vm.StartEgressPolling();
     }
 

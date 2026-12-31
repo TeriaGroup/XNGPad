@@ -51,6 +51,16 @@ public sealed class AppSettings
     public List<string> EgressExitOrder { get; set; } = ["phone", "warp", "tor", "proxies"];
     // Watchdog interval in seconds (0 disables failover on a dead exit).
     public int EgressHealthCheckSeconds { get; set; } = 60;
+    // Guard continuation overrides. Empty model = take "model" from opencode.json.
+    public string EgressContinueModel { get; set; } = "";
+    public string EgressContinueAgent { get; set; } = "";
+    // Manual exit preference: empty = follow exit order, otherwise warp/tor/proxies/phone.
+    public string EgressPreferredExit { get; set; } = "";
+    // Periodic rotation in minutes (0 = off) and hourly rotation cap (0 = unlimited).
+    public int EgressRotateIntervalMinutes { get; set; } = 0;
+    public int EgressMaxRotationsPerHour { get; set; } = 0;
+    // Windows tray notifications about IP changes, limits and failed services.
+    public bool EgressNotify { get; set; } = true;
     // Keep system/other-app traffic on the wired adapter when the phone is tethered.
     public bool EgressPreferWiredForSystem { get; set; } = true;
     // Interface metric assigned to the RNDIS adapter to keep wired traffic first.
@@ -147,7 +157,13 @@ public sealed class AppSettings
             EgressExitOrder = [.. (EgressExitOrder ?? [])],
             EgressPreferWiredForSystem = EgressPreferWiredForSystem,
             EgressPhoneInterfaceMetric = EgressPhoneInterfaceMetric,
-            EgressHealthCheckSeconds = EgressHealthCheckSeconds
+            EgressHealthCheckSeconds = EgressHealthCheckSeconds,
+            EgressContinueModel = EgressContinueModel ?? "",
+            EgressContinueAgent = EgressContinueAgent ?? "",
+            EgressPreferredExit = EgressPreferredExit ?? "",
+            EgressRotateIntervalMinutes = EgressRotateIntervalMinutes,
+            EgressMaxRotationsPerHour = EgressMaxRotationsPerHour,
+            EgressNotify = EgressNotify
         };
     }
 }

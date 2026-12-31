@@ -34,7 +34,12 @@ public sealed record EgressStatus(
     IReadOnlyList<string>? RotateLog = null,
     bool GuardAutoRotate = true,
     bool GuardAutoContinue = true,
-    string GuardLastEvent = "");
+    string GuardLastEvent = "",
+    string GuardModel = "",
+    string PreferredExit = "",
+    string ExitStats = "",
+    int HourlyRotations = 0,
+    int MaxRotationsPerHour = 0);
 
 /// <summary>
 /// Manages the Python egress sidecar: a loopback HTTP proxy with a swappable
@@ -379,7 +384,11 @@ public sealed class EgressService
                 TryParseHostPort(settings.EgressTorSocks, out _, out var torSocksPort) ? torSocksPort : 9050),
             ["tor_wait_seconds"] = 25,
             ["guard_dedupe_seconds"] = 20,
-            ["opencode_model"] = ReadOpenCodeModel(settings),
+            ["opencode_model"] = ResolveContinueModel(settings),
+            ["opencode_agent"] = (settings.EgressContinueAgent ?? "").Trim(),
+            ["preferred_exit"] = NormalizePreferredExit(settings.EgressPreferredExit),
+            ["rotate_interval_seconds"] = Math.Clamp(settings.EgressRotateIntervalMinutes, 0, 1440) * 60,
+            ["max_rotations_per_hour"] = Math.Clamp(settings.EgressMaxRotationsPerHour, 0, 1000),
             ["watch_logs"] = new JsonArray(OpenCodeLogPath(), DeepSeekBridgeService.LogPath()),
             ["opencode_cli"] = FindOpenCodeCli() ?? "",
             ["opencode_cwd"] = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
@@ -423,6 +432,39 @@ public sealed class EgressService
     {
         var status = await GetStatusAsync(settings, ct).ConfigureAwait(false);
         return status.Running;
+    }
+
+    public async Task<bool> SetPreferredExitAsync(AppSettings settings, string exit, CancellationToken ct = default)
+    {
+        try
+        {
+            var value = NormalizePreferredExit(exit);
+            using var resp = await ControlHttp.PostAsync(
+                $"{ControlBase(settings)}/preferred?token={Uri.EscapeDataString(ReadToken())}&exit={Uri.EscapeDataString(value)}",
+                content: null,
+                ct).ConfigureAwait(false);
+            return resp.IsSuccessStatusCode;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    public async Task<bool> ClearGuardEventsAsync(AppSettings settings, CancellationToken ct = default)
+    {
+        try
+        {
+            using var resp = await ControlHttp.PostAsync(
+                $"{ControlBase(settings)}/guard/clear?token={Uri.EscapeDataString(ReadToken())}",
+                content: null,
+                ct).ConfigureAwait(false);
+            return resp.IsSuccessStatusCode;
+        }
+        catch
+        {
+            return false;
+        }
     }
 
     public async Task<EgressStatus> GetStatusAsync(AppSettings settings, CancellationToken ct = default)
@@ -492,12 +534,15 @@ public sealed class EgressService
             var guardAutoRotate = true;
             var guardAutoContinue = true;
             var guardLastEvent = "";
+            var guardModel = "";
             if (root.TryGetProperty("guard", out var guardEl) && guardEl.ValueKind == JsonValueKind.Object)
             {
                 if (guardEl.TryGetProperty("auto_rotate", out var ar) && ar.ValueKind is JsonValueKind.True or JsonValueKind.False)
                     guardAutoRotate = ar.GetBoolean();
                 if (guardEl.TryGetProperty("auto_continue", out var ac) && ac.ValueKind is JsonValueKind.True or JsonValueKind.False)
                     guardAutoContinue = ac.GetBoolean();
+                if (guardEl.TryGetProperty("model", out var gm) && gm.ValueKind == JsonValueKind.String)
+                    guardModel = gm.GetString() ?? "";
                 if (guardEl.TryGetProperty("last_event", out var le) && le.ValueKind == JsonValueKind.Object)
                 {
                     var leTime = le.TryGetProperty("time", out var lt) && lt.TryGetInt64(out var ltv) ? ltv : 0;
@@ -522,7 +567,12 @@ public sealed class EgressService
                 rotateLog,
                 guardAutoRotate,
                 guardAutoContinue,
-                guardLastEvent);
+                guardLastEvent,
+                guardModel,
+                Str(root, "preferred_exit"),
+                FormatExitStats(root),
+                Int(root, "hourly_rotations"),
+                Int(root, "max_rotations_per_hour"));
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -726,6 +776,32 @@ public sealed class EgressService
     }
 
     public static int TorControlPort(int socksPort) => socksPort == 9051 ? 9052 : 9051;
+
+    /// <summary>Model used by the guard: explicit setting wins, otherwise opencode.json.</summary>
+    public static string ResolveContinueModel(AppSettings settings)
+    {
+        var configured = (settings.EgressContinueModel ?? "").Trim();
+        return configured.Length > 0 ? configured : ReadOpenCodeModel(settings);
+    }
+
+    public static string NormalizePreferredExit(string? value)
+    {
+        var text = (value ?? "").Trim().ToLowerInvariant();
+        return text is "warp" or "tor" or "proxies" or "phone" ? text : "";
+    }
+
+    private static string FormatExitStats(JsonElement root)
+    {
+        if (!root.TryGetProperty("exit_stats", out var stats) || stats.ValueKind != JsonValueKind.Object)
+            return "";
+        var parts = new List<string>();
+        foreach (var prop in stats.EnumerateObject())
+        {
+            if (prop.Value.ValueKind == JsonValueKind.Number && prop.Value.TryGetInt32(out var count))
+                parts.Add($"{prop.Name}: {count}");
+        }
+        return string.Join(", ", parts);
+    }
 
     /// <summary>Reads the default model from opencode.json so auto-continue keeps it.</summary>
     public static string ReadOpenCodeModel(AppSettings settings)

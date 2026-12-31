@@ -4,7 +4,7 @@ Windows-пульт для локального [SearXNG](https://docs.searxng.or
 
 A Windows remote for local [SearXNG](https://docs.searxng.org/) in Docker and MCP servers in [OpenCode](https://opencode.ai). No hand-editing JSON.
 
-Релиз: [v1.5.5](https://github.com/TeriaGroup/XNGPad/releases/tag/v1.5.5)
+Релиз: [v1.6.0](https://github.com/TeriaGroup/XNGPad/releases/tag/v1.6.0)
 
 ---
 
@@ -52,6 +52,14 @@ XNGPad сам не ищет в интернете. Он:
 - UI на русском и английском; описания с Registry в русском режиме переводятся
 
 Docker внутрь себя не встраивает и молча не ставит. SearXNG слушает только localhost.
+
+- 1.6.0: обходы лимитов поднимаются сами при старте XNGPad; карточка «Обходы» показывает модель автопродолжения, предпочтительный выход, ротации за час и статистику по выходам
+- 1.6.0: ручной выбор выхода (авто / WARP / Tor / прокси) прямо из карточки; ротация по таймеру и лимит ротаций в час
+- 1.6.0: выбор модели и агента для автопродолжения; очистка устаревших событий guard
+- 1.6.0: проверка MCP настоящим рукопожатием (работает / не отвечает / упал), кнопка «Проверить MCP»
+- 1.6.0: проверка обновлений вручную, SHA-256 и откат на прошлую версию, если новая не запустилась
+- 1.6.0: диагностика одним нажатием (порты, компоненты, обходы, MCP, хвосты логов без секретов)
+- 1.6.0: уведомления Windows о смене IP, лимитах и обновлениях; экспорт/импорт настроек и профили, зашифрованные DPAPI
 
 ### Как пользоваться
 
@@ -144,6 +152,14 @@ XNGPad is not a search engine. It:
 
 It does not bundle Docker and will not install it silently. SearXNG binds to localhost only.
 
+- 1.6.0: bypass starts automatically with XNGPad; the Bypass card shows the auto-continue model, preferred exit, hourly rotations and per-exit stats
+- 1.6.0: manual exit choice (auto / WARP / Tor / proxies) right from the card; scheduled rotation and hourly rotation limit
+- 1.6.0: auto-continue model and agent selection; clearing stale guard events
+- 1.6.0: real MCP handshake health check (ok / not responding / failed) with the "Check MCP" button
+- 1.6.0: manual update check, SHA-256 verification and rollback if the new build fails to start
+- 1.6.0: one-click diagnostics (ports, components, bypass, MCP, log tails without secrets)
+- 1.6.0: Windows notifications about IP changes, limits and updates; DPAPI-encrypted settings export/import and profiles
+
 ### How to use
 
 1. Download `XNGPad.exe` from [Releases](https://github.com/TeriaGroup/XNGPad/releases) (self-contained, no .NET install).
@@ -195,4 +211,4 @@ dotnet publish XNGPad.App\XNGPad.App.csproj -c Release -r win-x64 --self-contain
 
 Output: `XNGPad.App\bin\Release\net10.0-windows\win-x64\publish\XNGPad.exe`.
 
-Portable build: `XNGPad.exe` is a self-contained single file (no .NET install, no installer). Release assets include the bare `XNGPad.exe` and `XNGPad-portable-1.5.4.zip` (the same exe plus README). Settings stay in `%AppData%\XNGPad\settings.json`; runtime files are unpacked under `%LocalAppData%\XNGPad`.
+Portable build: `XNGPad.exe` is a self-contained single file (no .NET install, no installer). Release assets include the bare `XNGPad.exe` and `XNGPad-portable-1.6.0.zip` (the same exe plus README). Settings stay in `%AppData%\XNGPad\settings.json`; runtime files are unpacked under `%LocalAppData%\XNGPad`.
