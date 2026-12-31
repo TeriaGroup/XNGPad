@@ -632,7 +632,8 @@ class ExitPool:
         try:
             LOG.info("running exit command for %s", proxy_label(entry))
             proc = subprocess.run(command, shell=True, timeout=90,
-                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                  creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             if proc.returncode != 0:
                 return f"command exit {proc.returncode}"
             return ""

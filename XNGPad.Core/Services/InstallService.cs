@@ -582,11 +582,49 @@ public sealed class InstallService
         return null;
     }
 
-    public static string? FindOpenCode()
+    /// <summary>
+    /// Desktop (GUI) OpenCode only. Never return opencode-cli.exe here: XNGPad
+    /// must not open a terminal window with the CLI TUI.
+    /// </summary>
+    public static string? FindOpenCodeDesktop()
     {
         foreach (var dir in OpenCodeDirs())
         {
-            foreach (var name in new[] { "OpenCode.exe", "opencode.exe", "opencode-cli.exe", "opencode-desktop.exe", "opencode.cmd", "opencode" })
+            foreach (var name in new[] { "opencode-desktop.exe", "OpenCode.exe", "opencode.exe" })
+            {
+                var p = Path.Combine(dir, name);
+                if (File.Exists(p))
+                    return p;
+            }
+        }
+
+        try
+        {
+            var procs = Process.GetProcessesByName("opencode-desktop");
+            if (procs.Length > 0)
+            {
+                var path = procs[0].MainModule?.FileName;
+                foreach (var p in procs)
+                    p.Dispose();
+                if (!string.IsNullOrWhiteSpace(path) && File.Exists(path))
+                    return path;
+            }
+        }
+        catch
+        {
+        }
+
+        return null;
+    }
+
+    public static string? FindOpenCode()
+    {
+        var desktop = FindOpenCodeDesktop();
+        if (desktop != null)
+            return desktop;
+        foreach (var dir in OpenCodeDirs())
+        {
+            foreach (var name in new[] { "opencode-cli.exe", "opencode.cmd", "opencode" })
             {
                 var p = Path.Combine(dir, name);
                 if (File.Exists(p))

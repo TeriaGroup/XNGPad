@@ -4,7 +4,7 @@ Windows-пульт для локального [SearXNG](https://docs.searxng.or
 
 A Windows remote for local [SearXNG](https://docs.searxng.org/) in Docker and MCP servers in [OpenCode](https://opencode.ai). No hand-editing JSON.
 
-Релиз: [v1.5.3](https://github.com/TeriaGroup/XNGPad/releases/tag/v1.5.3)
+Релиз: [v1.5.4](https://github.com/TeriaGroup/XNGPad/releases/tag/v1.5.4)
 
 ---
 
@@ -39,6 +39,7 @@ XNGPad сам не ищет в интернете. Он:
 - OpenCode определяется и из установленного десктоп-приложения (`opencode-cli.exe` в `%LocalAppData%\Programs\@opencode-aidesktop`), а не только из npm/PATH — кнопка установки больше не появляется при уже установленном OpenCode
 - карточка прогресса с пояснением о фоновой установке и кнопка «Проверить снова» остались
 - сообщения о статусе закреплены в шапке окна и не уезжают при прокрутке
+- XNGPad запускает только десктопное приложение OpenCode (`opencode-desktop.exe`) и не открывает консоль с CLI; фоновое автопродолжение и команды WARP выполняются скрыто, без окон терминала
 - обходы лимитов: WARP ротируется первым при каждой смене IP, Tor запускается с корректным torrc, автопродолжение сессии OpenCode вызывает `opencode run --session … --auto continue`; порт egress по умолчанию 18087/18088 (старый 41987 может быть зарезервирован Windows)
 - в **Настройках** подписи не обрезаются, у разделов есть краткое пояснение, а тонкая настройка Tor/WARP/телефона/списков прокси убрана под «Дополнительно»
 - вход в DeepSeek открывает браузер с профилем OwnApi, останавливая мост на время входа; если закрыть браузер без входа, ожидание сразу завершается ошибкой
@@ -182,4 +183,4 @@ dotnet publish XNGPad.App\XNGPad.App.csproj -c Release -r win-x64 --self-contain
 
 Output: `XNGPad.App\bin\Release\net10.0-windows\win-x64\publish\XNGPad.exe`.
 
-Portable build: `XNGPad.exe` is a self-contained single file (no .NET install, no installer). Release assets include the bare `XNGPad.exe` and `XNGPad-portable-1.5.3.zip` (the same exe plus README). Settings stay in `%AppData%\XNGPad\settings.json`; runtime files are unpacked under `%LocalAppData%\XNGPad`.
+Portable build: `XNGPad.exe` is a self-contained single file (no .NET install, no installer). Release assets include the bare `XNGPad.exe` and `XNGPad-portable-1.5.4.zip` (the same exe plus README). Settings stay in `%AppData%\XNGPad\settings.json`; runtime files are unpacked under `%LocalAppData%\XNGPad`.

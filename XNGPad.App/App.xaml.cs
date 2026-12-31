@@ -149,7 +149,7 @@ public partial class App : Application
 
             case AutoStartService.OpenCode:
                 await orchestrator.PrepareForOpenCodeAsync(settings);
-                var exe = InstallService.FindOpenCode();
+                var exe = InstallService.FindOpenCodeDesktop();
                 if (!string.IsNullOrWhiteSpace(exe) && File.Exists(exe))
                     DependencyOrchestrator.StartOpenCodeProcess(exe!, settings);
                 break;

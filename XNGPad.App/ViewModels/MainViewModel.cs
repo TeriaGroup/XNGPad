@@ -629,8 +629,8 @@ public partial class MainViewModel : ObservableObject
 
     private async Task LaunchPreparedAsync(bool restart)
     {
-        var exe = InstallService.FindOpenCode();
-        if (string.IsNullOrWhiteSpace(exe) || exe == "OpenCode" || !File.Exists(exe))
+        var exe = InstallService.FindOpenCodeDesktop();
+        if (string.IsNullOrWhiteSpace(exe) || !File.Exists(exe))
         {
             Banner = Loc.Get("OpenCodeMissingLaunch");
             BannerLevel = "warn";
@@ -702,7 +702,8 @@ public partial class MainViewModel : ObservableObject
     private static bool StopOpenCode()
     {
         var stopped = false;
-        foreach (var name in new[] { "OpenCode", "opencode" })
+        // Only the desktop app, never the Rune background service or a stray CLI.
+        foreach (var name in new[] { "opencode-desktop", "OpenCode" })
         {
             foreach (var proc in Process.GetProcessesByName(name))
             {
@@ -726,7 +727,7 @@ public partial class MainViewModel : ObservableObject
 
     private static bool IsOpenCodeProcessRunning()
     {
-        foreach (var name in new[] { "OpenCode", "opencode" })
+        foreach (var name in new[] { "opencode-desktop", "OpenCode" })
         {
             var procs = Process.GetProcessesByName(name);
             var any = procs.Length > 0;

@@ -227,6 +227,12 @@ class LimitGuard:
         args = [self.cli, "run", "--session", session, "--auto", "continue"]
         self._record("continue", "sending continue to session", session=session)
         try:
+            flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+            si = None
+            if hasattr(subprocess, "STARTUPINFO"):
+                si = subprocess.STARTUPINFO()
+                si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+                si.wShowWindow = 0
             proc = subprocess.run(
                 args,
                 cwd=self.cwd or None,
@@ -236,6 +242,8 @@ class LimitGuard:
                 encoding="utf-8",
                 errors="replace",
                 timeout=self.continue_timeout,
+                creationflags=flags,
+                startupinfo=si,
             )
             if proc.returncode == 0:
                 self._record("continue", "continue accepted", session=session)
