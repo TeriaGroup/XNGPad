@@ -226,4 +226,108 @@ public class EgressTests
         Assert.Contains("def detect_limit", guardText);
         Assert.Contains("Free usage limit reached", guardText);
     }
+
+    [Fact]
+    public void BuildTorrc_ConfiguresSocksControlPortAndWarpUpstream()
+    {
+        var settings = new AppSettings
+        {
+            EgressTorSocks = "127.0.0.1:9050",
+            EgressWarpSocks = "127.0.0.1:40000"
+        };
+
+        var torrc = EgressService.BuildTorrc(settings, 9050, out var controlPort);
+
+        Assert.Equal(9051, controlPort);
+        Assert.Contains("SocksPort 127.0.0.1:9050", torrc);
+        Assert.Contains("ControlPort 127.0.0.1:9051", torrc);
+        Assert.Contains("CookieAuthentication 0", torrc);
+        Assert.Contains("Log notice file tor.log", torrc);
+        Assert.Contains("Socks5Proxy 127.0.0.1:40000", torrc);
+        Assert.Contains("DataDirectory \"", torrc);
+        Assert.Contains("GeoIPFile \"", torrc);
+        // Windows path separators must be doubled in torrc quotes.
+        Assert.Contains("\\\\", torrc);
+    }
+
+    [Fact]
+    public void BuildTorrc_MovesControlPortWhenSocksUses9051()
+    {
+        var settings = new AppSettings { EgressTorSocks = "127.0.0.1:9051" };
+
+        var torrc = EgressService.BuildTorrc(settings, 9051, out var controlPort);
+
+        Assert.Equal(9052, controlPort);
+        Assert.Contains("ControlPort 127.0.0.1:9052", torrc);
+    }
+
+    [Fact]
+    public void BuildConfigJson_CarriesGuardAndTorSettings()
+    {
+        var settings = new AppSettings
+        {
+            EgressEnabled = true,
+            EgressTorSocks = "127.0.0.1:9050",
+            EgressExitOrder = ["warp", "tor", "proxies"]
+        };
+
+        using var doc = JsonDocument.Parse(EgressService.BuildConfigJson(settings, "t"));
+        var root = doc.RootElement;
+
+        Assert.Equal(9051, root.GetProperty("tor_control_port").GetInt32());
+        Assert.Equal(25, root.GetProperty("tor_wait_seconds").GetInt32());
+        Assert.Equal(20, root.GetProperty("guard_dedupe_seconds").GetInt32());
+        Assert.True(root.TryGetProperty("opencode_model", out _));
+    }
+
+    [Fact]
+    public void ReadOpenCodeModel_ReadsModelFromConfig()
+    {
+        var temp = Path.Combine(Path.GetTempPath(), "xngpad-model-" + Guid.NewGuid().ToString("N") + ".json");
+        try
+        {
+            File.WriteAllText(temp, "{\"model\": \"xai/grok-4.6\", \"provider\": {}}");
+            var settings = new AppSettings { OpenCodeConfigPath = temp };
+            Assert.Equal("xai/grok-4.6", EgressService.ReadOpenCodeModel(settings));
+        }
+        finally
+        {
+            if (File.Exists(temp))
+                File.Delete(temp);
+        }
+
+        var missing = new AppSettings { OpenCodeConfigPath = temp + ".missing" };
+        Assert.Equal("", EgressService.ReadOpenCodeModel(missing));
+    }
+
+    [Fact]
+    public void FindOpenCodeDesktop_NeverReturnsConsoleCli()
+    {
+        var desktop = InstallService.FindOpenCodeDesktop();
+        if (desktop == null)
+            return;
+        var name = Path.GetFileName(desktop);
+        Assert.NotEqual("opencode-cli.exe", name, StringComparer.OrdinalIgnoreCase);
+        Assert.Contains(name.ToLowerInvariant(), new[] { "opencode-desktop.exe", "opencode.exe" });
+    }
+
+    [Theory]
+    [InlineData("Authorization: Bearer abcdefghijklmnop", "abcdefghijklmnop")]
+    [InlineData("api_key=sk-1234567890abcdefgh", "sk-1234567890abcdefgh")]
+    [InlineData("https://user:supersecret@example.com/path", "supersecret")]
+    [InlineData("token: ghp_1234567890abcdef", "ghp_1234567890abcdef")]
+    [InlineData("Cookie: session=verysecretvalue", "verysecretvalue")]
+    public void LogRedaction_MasksSecrets(string line, string secret)
+    {
+        var redacted = LogRedaction.Redact(line);
+        Assert.DoesNotContain(secret, redacted);
+        Assert.Contains("***", redacted);
+    }
+
+    [Fact]
+    public void LogRedaction_KeepsOrdinaryText()
+    {
+        const string line = "egress started on 127.0.0.1:18087, exit warp";
+        Assert.Equal(line, LogRedaction.Redact(line));
+    }
 }

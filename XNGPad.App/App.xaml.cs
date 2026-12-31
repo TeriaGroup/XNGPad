@@ -44,6 +44,19 @@ public partial class App : Application
             }));
         base.OnStartup(e);
 
+        // A portable update downloaded during the previous session is swapped
+        // in before any service starts; the new exe is launched and this
+        // process exits. Scheduled --task runs never restart the UI.
+        var isTaskMode = e.Args.Length >= 2 && e.Args[0].Equals("--task", StringComparison.OrdinalIgnoreCase);
+        var processPath = Environment.ProcessPath;
+        if (!isTaskMode && !string.IsNullOrEmpty(processPath)
+            && Path.GetFileName(processPath) == "XNGPad.exe"
+            && UpdateService.TryApplyPending(processPath!))
+        {
+            Shutdown();
+            return;
+        }
+
         var settingsService = new SettingsService();
         var settings = settingsService.Load();
         var loc = new LocalizationService();

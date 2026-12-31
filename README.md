@@ -4,7 +4,7 @@ Windows-пульт для локального [SearXNG](https://docs.searxng.or
 
 A Windows remote for local [SearXNG](https://docs.searxng.org/) in Docker and MCP servers in [OpenCode](https://opencode.ai). No hand-editing JSON.
 
-Релиз: [v1.5.4](https://github.com/TeriaGroup/XNGPad/releases/tag/v1.5.4)
+Релиз: [v1.5.5](https://github.com/TeriaGroup/XNGPad/releases/tag/v1.5.5)
 
 ---
 
@@ -41,6 +41,12 @@ XNGPad сам не ищет в интернете. Он:
 - сообщения о статусе закреплены в шапке окна и не уезжают при прокрутке
 - XNGPad запускает только десктопное приложение OpenCode (`opencode-desktop.exe`) и не открывает консоль с CLI; фоновое автопродолжение и команды WARP выполняются скрыто, без окон терминала
 - обходы лимитов: WARP ротируется первым при каждой смене IP, Tor запускается с корректным torrc, автопродолжение сессии OpenCode вызывает `opencode run --session … --auto continue`; порт egress по умолчанию 18087/18088 (старый 41987 может быть зарезервирован Windows)
+- на главной появилась карточка **«Обходы лимитов»**: текущий выход и IP, готовность Tor, журнал смен IP, события guard и кнопки «Сменить IP», «Проверить IP», «Обновить»
+- пресеты обходов в настройках и карточке: «Только WARP», «WARP + Tor», «Телефон + WARP»; телефон по умолчанию выключен
+- guard распознаёт больше формулировок лимитов (RU/EN/ZH: usage limit, quota exceeded, too many requests, HTTP 429, RESOURCE_EXHAUSTED), не тратит попытку на неподнятый Tor, продолжает сессию той же моделью из `opencode.json` и защищён от повторных срабатываний и зацикливания
+- OpenCode не запускается вторым экземпляром; «Перезапустить OpenCode с прокси» поднимает egress и применяет прокси; в настройках есть кнопка **«Починить MCP»** и переключатель автозапуска Rune/OpenCode
+- вход в DeepSeek повторяется при сбое с понятной ошибкой, упавший мост OwnApi поднимается автоматически, повтор 429 идёт через другой профиль/выход
+- логи XNGPad и egress ротируются ограниченным размером, токены и пароли в логах маскируются; portable-версия сама проверяет новый релиз GitHub, скачивает `XNGPad.exe` и устанавливает его при следующем запуске
 - в **Настройках** подписи не обрезаются, у разделов есть краткое пояснение, а тонкая настройка Tor/WARP/телефона/списков прокси убрана под «Дополнительно»
 - вход в DeepSeek открывает браузер с профилем OwnApi, останавливая мост на время входа; если закрыть браузер без входа, ожидание сразу завершается ошибкой
 - UI на русском и английском; описания с Registry в русском режиме переводятся
@@ -127,6 +133,12 @@ XNGPad is not a search engine. It:
 - OpenCode is detected from the desktop app (`opencode-cli.exe` in `%LocalAppData%\Programs\@opencode-aidesktop`), not only from npm/PATH, so the install button no longer appears when OpenCode is already installed
 - the background-install progress card and **Check again** button are kept
 - in **Settings**: labels are no longer clipped, every section has a short explanation, and Tor/WARP/phone/proxy-list fine-tuning is folded under **Advanced**
+- a **Limit bypass** card on the home page shows the current exit and IP, Tor bootstrap, IP rotation log, guard events and has **Rotate IP**, **Check IP**, **Refresh** buttons
+- bypass presets: **WARP only**, **WARP + Tor**, **Phone + WARP**; the phone exit is off by default
+- the guard recognises more limit messages (RU/EN/ZH: usage limit, quota exceeded, too many requests, HTTP 429, RESOURCE_EXHAUSTED), skips an unbootstrapped Tor without wasting an attempt, continues the session with the same model from `opencode.json` and is protected against duplicates and loops
+- OpenCode is never started twice; **Restart OpenCode with proxy** brings up egress and applies the proxy; Settings now have a **Repair MCP** button and a Rune/OpenCode autostart toggle
+- DeepSeek sign-in retries on failure with a clear error, a crashed OwnApi bridge restarts automatically, and 429 retries go through another profile/exit
+- XNGPad and egress logs rotate at a size limit, tokens and passwords are masked in logs, and the portable build checks GitHub for a new release, downloads `XNGPad.exe` and installs it on the next launch
 - DeepSeek sign-in opens the browser with the OwnApi profile and stops the bridge while signing in; closing the browser without signing in ends the wait with an error immediately
 - UI in Russian and English; Registry descriptions are translated when the UI is Russian
 

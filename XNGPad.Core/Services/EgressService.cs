@@ -28,7 +28,13 @@ public sealed record EgressStatus(
     int RotateCount,
     string Message,
     IReadOnlyList<string>? Events = null,
-    PhoneTrafficStatus? PhoneTraffic = null);
+    PhoneTrafficStatus? PhoneTraffic = null,
+    long LastRotate = 0,
+    int TorBootstrap = -1,
+    IReadOnlyList<string>? RotateLog = null,
+    bool GuardAutoRotate = true,
+    bool GuardAutoContinue = true,
+    string GuardLastEvent = "");
 
 /// <summary>
 /// Manages the Python egress sidecar: a loopback HTTP proxy with a swappable
@@ -369,6 +375,11 @@ public sealed class EgressService
             ["verify_urls"] = new JsonArray("https://api.ipify.org?format=json", "https://ifconfig.me/ip"),
             ["verify_timeout"] = 12,
             ["max_rotate_attempts"] = 8,
+            ["tor_control_port"] = TorControlPort(
+                TryParseHostPort(settings.EgressTorSocks, out _, out var torSocksPort) ? torSocksPort : 9050),
+            ["tor_wait_seconds"] = 25,
+            ["guard_dedupe_seconds"] = 20,
+            ["opencode_model"] = ReadOpenCodeModel(settings),
             ["watch_logs"] = new JsonArray(OpenCodeLogPath(), DeepSeekBridgeService.LogPath()),
             ["opencode_cli"] = FindOpenCodeCli() ?? "",
             ["opencode_cwd"] = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
@@ -381,6 +392,31 @@ public sealed class EgressService
             ["continue_timeout_seconds"] = 240
         };
         return root.ToJsonString(JsonOptions);
+    }
+
+    /// <summary>
+    /// Asks an external IP service through the local egress proxy. Returns the
+    /// seen IP or an empty string when the proxy does not pass HTTPS traffic.
+    /// </summary>
+    public static async Task<string> TestProxyAsync(AppSettings settings, CancellationToken ct = default)
+    {
+        try
+        {
+            var handler = new SocketsHttpHandler
+            {
+                Proxy = new System.Net.WebProxy($"http://127.0.0.1:{settings.ResolvedEgressPort()}"),
+                UseProxy = true,
+                ConnectTimeout = TimeSpan.FromSeconds(12)
+            };
+            using var client = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(20) };
+            var text = await client.GetStringAsync("https://api.ipify.org?format=json", ct).ConfigureAwait(false);
+            using var doc = JsonDocument.Parse(text);
+            return doc.RootElement.TryGetProperty("ip", out var ip) ? ip.GetString() ?? "" : "";
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            return "";
+        }
     }
 
     public async Task<bool> IsRunningAsync(AppSettings settings, CancellationToken ct = default)
@@ -435,6 +471,41 @@ public sealed class EgressService
                     Bool(pt, "warn"),
                     Bool(pt, "exceeded"));
             }
+            var rotateLog = new List<string>();
+            if (root.TryGetProperty("rotate_history", out var hist) && hist.ValueKind == JsonValueKind.Array)
+            {
+                var rows = new List<string>();
+                foreach (var item in hist.EnumerateArray())
+                {
+                    if (item.ValueKind != JsonValueKind.Object)
+                        continue;
+                    var ts = item.TryGetProperty("time", out var timeEl2) && timeEl2.TryGetInt64(out var tsv) ? tsv : 0;
+                    var stamp2 = ts > 0 ? DateTimeOffset.FromUnixTimeSeconds(ts).ToLocalTime().ToString("HH:mm") : "";
+                    var exit = Str(item, "exit");
+                    var from = Str(item, "from");
+                    var to = Str(item, "to");
+                    rows.Add($"{stamp2} {exit}: {(from.Length > 0 ? from : "?")} → {to}".Trim());
+                }
+                rows.Reverse();
+                rotateLog.AddRange(rows);
+            }
+            var guardAutoRotate = true;
+            var guardAutoContinue = true;
+            var guardLastEvent = "";
+            if (root.TryGetProperty("guard", out var guardEl) && guardEl.ValueKind == JsonValueKind.Object)
+            {
+                if (guardEl.TryGetProperty("auto_rotate", out var ar) && ar.ValueKind is JsonValueKind.True or JsonValueKind.False)
+                    guardAutoRotate = ar.GetBoolean();
+                if (guardEl.TryGetProperty("auto_continue", out var ac) && ac.ValueKind is JsonValueKind.True or JsonValueKind.False)
+                    guardAutoContinue = ac.GetBoolean();
+                if (guardEl.TryGetProperty("last_event", out var le) && le.ValueKind == JsonValueKind.Object)
+                {
+                    var leTime = le.TryGetProperty("time", out var lt) && lt.TryGetInt64(out var ltv) ? ltv : 0;
+                    guardLastEvent = Str(le, "text");
+                    if (leTime > 0)
+                        guardLastEvent = DateTimeOffset.FromUnixTimeSeconds(leTime).ToLocalTime().ToString("HH:mm:ss") + " " + guardLastEvent;
+                }
+            }
             return new EgressStatus(
                 true,
                 Str(root, "current"),
@@ -445,7 +516,13 @@ public sealed class EgressService
                 Int(root, "rotate_count"),
                 "",
                 events,
-                phoneTraffic);
+                phoneTraffic,
+                Long(root, "last_rotate"),
+                Int(root, "tor_bootstrap"),
+                rotateLog,
+                guardAutoRotate,
+                guardAutoContinue,
+                guardLastEvent);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -648,6 +725,58 @@ public sealed class EgressService
         await DisconnectWarpAsync(settings).ConfigureAwait(false);
     }
 
+    public static int TorControlPort(int socksPort) => socksPort == 9051 ? 9052 : 9051;
+
+    /// <summary>Reads the default model from opencode.json so auto-continue keeps it.</summary>
+    public static string ReadOpenCodeModel(AppSettings settings)
+    {
+        try
+        {
+            var path = string.IsNullOrWhiteSpace(settings.OpenCodeConfigPath)
+                ? OpenCodeService.DefaultConfigPath
+                : settings.OpenCodeConfigPath.Trim();
+            if (!File.Exists(path))
+                return "";
+            using var doc = JsonDocument.Parse(File.ReadAllText(path, Encoding.UTF8));
+            return doc.RootElement.TryGetProperty("model", out var m) && m.ValueKind == JsonValueKind.String
+                ? (m.GetString() ?? "").Trim()
+                : "";
+        }
+        catch
+        {
+            return "";
+        }
+    }
+
+    /// <summary>Builds the torrc for the bundled Tor Expert Bundle.</summary>
+    public static string BuildTorrc(AppSettings settings, int socksPort, out int controlPort)
+    {
+        var host = "127.0.0.1";
+        if (TryParseHostPort(settings.EgressTorSocks, out var parsedHost, out _))
+            host = parsedHost;
+        controlPort = TorControlPort(socksPort);
+        var root = TorRootDir();
+        var dataDir = Path.Combine(AppDataDir(), "tor", "data");
+        // Tor treats backslashes in quoted paths as escape sequences, so
+        // Windows paths must be doubled in torrc.
+        static string TorPath(string value) => value.Replace("\\", "\\\\");
+        var lines = new List<string>
+        {
+            $"SocksPort {host}:{socksPort}",
+            $"ControlPort 127.0.0.1:{controlPort}",
+            "CookieAuthentication 0",
+            $"DataDirectory \"{TorPath(dataDir)}\"",
+            $"GeoIPFile \"{TorPath(Path.Combine(root, "data", "geoip"))}\"",
+            $"GeoIPv6File \"{TorPath(Path.Combine(root, "data", "geoip6"))}\"",
+            // Relative file name in WorkingDirectory (= tor root): Tor on
+            // Windows rejects absolute quoted log paths.
+            "Log notice file tor.log"
+        };
+        if (TryParseHostPort(settings.EgressWarpSocks, out var warpHost, out var warpPort))
+            lines.Add($"Socks5Proxy {warpHost}:{warpPort}");
+        return string.Join(Environment.NewLine, lines) + Environment.NewLine;
+    }
+
     public static string TorRootDir() => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         Constants.SettingsFolderName,
@@ -707,25 +836,7 @@ public sealed class EgressService
         Directory.CreateDirectory(dataDir);
         Directory.CreateDirectory(Path.GetDirectoryName(TorConfigPath())!);
         Directory.CreateDirectory(Path.GetDirectoryName(TorLogPath())!);
-        var controlPort = port == 9051 ? 9052 : 9051;
-        // Tor treats backslashes in quoted paths as escape sequences, so
-        // Windows paths must use forward slashes in torrc.
-        static string TorPath(string value) => value.Replace("\\", "\\\\");
-        var lines = new List<string>
-        {
-            $"SocksPort {host}:{port}",
-            $"ControlPort 127.0.0.1:{controlPort}",
-            "CookieAuthentication 0",
-            $"DataDirectory \"{TorPath(dataDir)}\"",
-            $"GeoIPFile \"{TorPath(Path.Combine(root, "data", "geoip"))}\"",
-            $"GeoIPv6File \"{TorPath(Path.Combine(root, "data", "geoip6"))}\"",
-            // Relative file name in WorkingDirectory (= tor root): Tor on
-            // Windows rejects absolute quoted log paths.
-            "Log notice file tor.log"
-        };
-        if (TryParseHostPort(settings.EgressWarpSocks, out var warpHost, out var warpPort))
-            lines.Add($"Socks5Proxy {warpHost}:{warpPort}");
-        File.WriteAllText(TorConfigPath(), string.Join(Environment.NewLine, lines) + Environment.NewLine, new UTF8Encoding(false));
+        File.WriteAllText(TorConfigPath(), BuildTorrc(settings, port, out _), new UTF8Encoding(false));
 
         try
         {
@@ -857,18 +968,29 @@ public sealed class EgressService
         }
     }
 
-    private static void AppendLog(string line)
+    internal const long MaxLogBytes = 5 * 1024 * 1024;
+
+    public static void AppendLog(string path, string line, long maxBytes = MaxLogBytes)
     {
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(LogPath())!);
-            File.AppendAllText(LogPath(), line + Environment.NewLine, new UTF8Encoding(false));
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            if (File.Exists(path) && new FileInfo(path).Length >= maxBytes)
+            {
+                var backup = path + ".1";
+                if (File.Exists(backup))
+                    File.Delete(backup);
+                File.Move(path, backup);
+            }
+            File.AppendAllText(path, LogRedaction.Redact(line) + Environment.NewLine, new UTF8Encoding(false));
         }
         catch
         {
             // ignored
         }
     }
+
+    private static void AppendLog(string line) => AppendLog(LogPath(), line);
 
     private static string ReadLogTail()
     {

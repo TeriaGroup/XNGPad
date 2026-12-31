@@ -1463,4 +1463,94 @@ redis://:PASSWORD@HOST:6379
   <data name="McpHintLine" xml:space="preserve">
     <value>Выберите сервер и нажмите «Установить». После установки перезапустите OpenCode.</value>
   </data>
+  <data name="EgressCardTitle" xml:space="preserve">
+    <value>Обходы лимитов</value>
+  </data>
+  <data name="EgressGuardSummary" xml:space="preserve">
+    <value>Автоповорот: {0}, автопродолжение: {1}</value>
+  </data>
+  <data name="CommonOn" xml:space="preserve">
+    <value>вкл</value>
+  </data>
+  <data name="CommonOff" xml:space="preserve">
+    <value>выкл</value>
+  </data>
+  <data name="EgressLastEvent" xml:space="preserve">
+    <value>Последнее событие: {0}</value>
+  </data>
+  <data name="EgressNoEventYet" xml:space="preserve">
+    <value>событий пока нет</value>
+  </data>
+  <data name="EgressTorBootstrap" xml:space="preserve">
+    <value>Tor: готовность {0}%</value>
+  </data>
+  <data name="EgressTorNoControl" xml:space="preserve">
+    <value>Tor: контрольный порт недоступен</value>
+  </data>
+  <data name="EgressRotateLogTitle" xml:space="preserve">
+    <value>Журнал смен IP</value>
+  </data>
+  <data name="EgressRotateLogEmpty" xml:space="preserve">
+    <value>смен IP ещё не было</value>
+  </data>
+  <data name="EgressTest" xml:space="preserve">
+    <value>Проверить IP</value>
+  </data>
+  <data name="EgressTestOk" xml:space="preserve">
+    <value>Прокси 127.0.0.1:{0} работает, внешний IP {1}</value>
+  </data>
+  <data name="EgressTestFailed" xml:space="preserve">
+    <value>Прокси не отвечает или не выпускает наружу</value>
+  </data>
+  <data name="EgressPresetTitle" xml:space="preserve">
+    <value>Пресеты обходов</value>
+  </data>
+  <data name="EgressPresetWarp" xml:space="preserve">
+    <value>Только WARP</value>
+  </data>
+  <data name="EgressPresetWarpTor" xml:space="preserve">
+    <value>WARP + Tor</value>
+  </data>
+  <data name="EgressPresetPhoneWarp" xml:space="preserve">
+    <value>Телефон + WARP</value>
+  </data>
+  <data name="EgressPresetApplied" xml:space="preserve">
+    <value>Пресет применён к форме — нажмите «Сохранить»</value>
+  </data>
+  <data name="EgressOpenSettings" xml:space="preserve">
+    <value>Настройки обходов</value>
+  </data>
+  <data name="BusyEgressTest" xml:space="preserve">
+    <value>Проверяю прокси...</value>
+  </data>
+  <data name="OpenCodeAlreadyRunning" xml:space="preserve">
+    <value>OpenCode уже запущен</value>
+  </data>
+  <data name="RepairMcp" xml:space="preserve">
+    <value>Починить MCP</value>
+  </data>
+  <data name="BusyRepairMcp" xml:space="preserve">
+    <value>Проверяю и исправляю MCP...</value>
+  </data>
+  <data name="McpRepaired" xml:space="preserve">
+    <value>MCP исправлены. Отключено неотвечающих: {0}</value>
+  </data>
+  <data name="AutoStartTaskRune" xml:space="preserve">
+    <value>Автозапуск Rune/OpenCode</value>
+  </data>
+  <data name="AutoStartDisabledByApp" xml:space="preserve">
+    <value>отключён XNGPad</value>
+  </data>
+  <data name="RuneAutoStartRemoved" xml:space="preserve">
+    <value>Автозапуск Rune отключён (записей: {0})</value>
+  </data>
+  <data name="RuneAutoStartRestored" xml:space="preserve">
+    <value>Автозапуск Rune восстановлен (записей: {0})</value>
+  </data>
+  <data name="RuneAutoStartNone" xml:space="preserve">
+    <value>Записей автозапуска Rune не найдено</value>
+  </data>
+  <data name="UpdateDownloaded" xml:space="preserve">
+    <value>Обновление {0} скачано — установится при следующем запуске</value>
+  </data>
 </root>

@@ -405,6 +405,49 @@
                             </Border>
                         </Grid>
 
+                        <Border Style="{StaticResource Card}" Padding="18" Margin="0,0,0,14"
+                                Visibility="{Binding EgressPanelVisible, Converter={StaticResource BoolVis}}">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Loc[EgressCardTitle]}" FontSize="15" FontWeight="SemiBold"/>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Ellipse Width="8" Height="8" Fill="{Binding EgressLevel, Converter={StaticResource LevelBrush}}"
+                                                 VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                        <TextBlock Text="{Binding EgressStatusText}" FontSize="12.5" TextWrapping="Wrap"
+                                                   VerticalAlignment="Center" MaxWidth="460"/>
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Text="{Binding EgressGuardText}" TextWrapping="Wrap" FontSize="12.5"
+                                           Foreground="{StaticResource MutedBrush}" Margin="0,8,0,0"/>
+                                <TextBlock Text="{Binding EgressTorText}" TextWrapping="Wrap" FontSize="12.5"
+                                           Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0"/>
+                                <TextBlock Text="{Binding EgressPhoneTrafficText}" TextWrapping="Wrap" FontSize="12.5"
+                                           Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0"
+                                           Visibility="{Binding ShowEgressPhoneTraffic, Converter={StaticResource BoolVis}}"/>
+                                <WrapPanel Margin="0,12,0,0">
+                                    <Button Content="{Binding Loc[EgressRotate]}" Command="{Binding RotateEgressCommand}"
+                                            Style="{StaticResource AccentButton}" Margin="0,0,8,6" Height="34"
+                                            Visibility="{Binding ShowRotateEgress, Converter={StaticResource BoolVis}}"/>
+                                    <Button Content="{Binding Loc[EgressTest]}" Command="{Binding TestEgressCommand}"
+                                            Style="{StaticResource CardButton}" Margin="0,0,8,6" Height="34"/>
+                                    <Button Content="{Binding Loc[EgressRefresh]}" Command="{Binding RefreshEgressCommand}"
+                                            Style="{StaticResource CardButton}" Margin="0,0,8,6" Height="34"/>
+                                    <Button Content="{Binding Loc[EgressOpenSettings]}" Command="{Binding OpenSettingsCommand}"
+                                            Style="{StaticResource CardButton}" Margin="0,0,8,6" Height="34"/>
+                                </WrapPanel>
+                                <TextBlock Text="{Binding Loc[EgressRotateLogTitle]}" FontSize="12" FontWeight="SemiBold"
+                                           Foreground="{StaticResource MutedBrush}" Margin="0,6,0,2"/>
+                                <TextBlock Text="{Binding EgressRotateLogText}" TextWrapping="Wrap" FontSize="12"
+                                           Foreground="{StaticResource MutedBrush}" MaxHeight="96" Margin="0,0,0,8"/>
+                                <TextBlock Text="{Binding EgressEventsText}" TextWrapping="Wrap" FontSize="11.5"
+                                           Foreground="{StaticResource SubtleBrush}" MaxHeight="100"/>
+                            </StackPanel>
+                        </Border>
+
                         <Border Style="{StaticResource Card}" Padding="18">
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -490,6 +533,8 @@
                                     <Button Content="{Binding Loc[DisconnectOpenCode]}" Command="{Binding DisconnectOpenCodeCommand}"
                                             Style="{StaticResource CardButton}" Margin="0,0,8,8"
                                             Visibility="{Binding ShowDisconnect, Converter={StaticResource BoolVis}}"/>
+                                    <Button Content="{Binding Loc[RepairMcp]}" Command="{Binding RepairMcpCommand}"
+                                            Style="{StaticResource CardButton}" Margin="0,0,8,8"/>
                                 </WrapPanel>
                             </StackPanel>
                         </Border>
@@ -544,6 +589,15 @@
                                 <TextBlock Text="{Binding Loc[SettingsSectionEgress]}" Style="{StaticResource SectionTitle}"/>
                                 <TextBlock Text="{Binding Loc[SettingsEgressIntro]}" TextWrapping="Wrap" FontSize="12.5"
                                            Foreground="{StaticResource MutedBrush}" Margin="0,0,0,12"/>
+                                <TextBlock Text="{Binding Loc[EgressPresetTitle]}" Style="{StaticResource FieldLabel}"/>
+                                <WrapPanel Margin="0,0,0,12">
+                                    <Button Content="{Binding Loc[EgressPresetWarp]}" Command="{Binding ApplyEgressPresetCommand}"
+                                            CommandParameter="warp" Style="{StaticResource CardButton}" Margin="0,0,8,6"/>
+                                    <Button Content="{Binding Loc[EgressPresetWarpTor]}" Command="{Binding ApplyEgressPresetCommand}"
+                                            CommandParameter="warp_tor" Style="{StaticResource CardButton}" Margin="0,0,8,6"/>
+                                    <Button Content="{Binding Loc[EgressPresetPhoneWarp]}" Command="{Binding ApplyEgressPresetCommand}"
+                                            CommandParameter="phone_warp" Style="{StaticResource CardButton}" Margin="0,0,8,6"/>
+                                </WrapPanel>
                                 <CheckBox Content="{Binding Loc[SettingsEgressEnabled]}" IsChecked="{Binding EditEgressEnabled, Mode=TwoWay}"
                                           Style="{StaticResource DarkCheckBox}" Margin="0,0,0,14"/>
                                 <CheckBox Content="{Binding Loc[SettingsEgressPhoneEnabled]}" IsChecked="{Binding EditEgressPhoneEnabled, Mode=TwoWay}"
@@ -606,7 +660,15 @@
                                             Visibility="{Binding ShowRotateEgress, Converter={StaticResource BoolVis}}"/>
                                     <Button Content="{Binding Loc[EgressRefresh]}" Command="{Binding RefreshEgressCommand}"
                                             Style="{StaticResource CardButton}" Margin="0,0,8,8" Height="36"/>
+                                    <Button Content="{Binding Loc[EgressTest]}" Command="{Binding TestEgressCommand}"
+                                            Style="{StaticResource CardButton}" Margin="0,0,8,8" Height="36"/>
                                 </WrapPanel>
+                                <TextBlock Text="{Binding EgressGuardText}" TextWrapping="Wrap" FontSize="12"
+                                           Foreground="{StaticResource MutedBrush}" Margin="0,0,0,6"/>
+                                <TextBlock Text="{Binding EgressTorText}" TextWrapping="Wrap" FontSize="12"
+                                           Foreground="{StaticResource MutedBrush}" Margin="0,0,0,6"/>
+                                <TextBlock Text="{Binding EgressRotateLogText}" TextWrapping="Wrap" FontSize="12"
+                                           Foreground="{StaticResource MutedBrush}" MaxHeight="90" Margin="0,0,0,8"/>
                                 <TextBlock Text="{Binding EgressEventsText}" TextWrapping="Wrap" FontSize="12"
                                            Foreground="{StaticResource MutedBrush}" MaxHeight="120" Margin="0,0,0,8"/>
 
@@ -685,6 +747,9 @@
                                         CommandParameter="searxng" Style="{StaticResource BarButton}"/>
                                 <Button Content="{Binding AutoStartOpenCodeText}" Command="{Binding ToggleAutoStartCommand}"
                                         CommandParameter="opencode" Style="{StaticResource BarButton}" Margin="0"/>
+                                <Button Content="{Binding AutoStartRuneText}" Command="{Binding ToggleRuneAutoStartCommand}"
+                                        Style="{StaticResource BarButton}" Margin="0,6,0,0"
+                                        Visibility="{Binding RuneAutoStartAvailable, Converter={StaticResource BoolVis}}"/>
                             </StackPanel>
                         </Border>
 

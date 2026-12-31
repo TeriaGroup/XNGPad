@@ -313,6 +313,8 @@ class ExitPool:
         self.current_ip = ""
         self.rotate_count = 0
         self.last_rotate = 0
+        self.last_verify = 0
+        self.rotate_history: list[dict] = []
         self.phone_tx = 0
         self.phone_rx = 0
         self.phone_day = time.strftime("%Y-%m-%d")
@@ -336,6 +338,8 @@ class ExitPool:
                 self.current_ip = str(data.get("current_ip") or "")
                 self.rotate_count = int(data.get("rotate_count") or 0)
                 self.last_rotate = int(data.get("last_rotate") or 0)
+                self.last_verify = int(data.get("last_verify") or 0)
+                self.rotate_history = list(data.get("rotate_history") or [])[-20:]
                 today = time.strftime("%Y-%m-%d")
                 if str(data.get("phone_day") or "") == today:
                     self.phone_day = today
@@ -353,6 +357,8 @@ class ExitPool:
                 "current": proxy_label(self.current),
                 "rotate_count": self.rotate_count,
                 "last_rotate": self.last_rotate,
+                "last_verify": self.last_verify,
+                "rotate_history": self.rotate_history[-20:],
                 "phone_day": self.phone_day,
                 "phone_tx": self.phone_tx,
                 "phone_rx": self.phone_rx,
@@ -755,6 +761,42 @@ class ExitPool:
             except Exception:
                 pass
 
+    def tor_bootstrap_percent(self) -> int | None:
+        """Bootstrap progress from Tor's control port (None if control is unavailable)."""
+        port = int(self.config.get("tor_control_port") or 9051)
+        try:
+            with socket.create_connection(("127.0.0.1", port), timeout=2) as sock:
+                sock.settimeout(2)
+                handle = sock.makefile("rwb", buffering=0)
+                handle.write(b"AUTHENTICATE\r\n")
+                auth = handle.readline().decode("utf-8", "replace")
+                if not auth.startswith("250"):
+                    return None
+                handle.write(b"GETINFO status/bootstrap-phase\r\n")
+                lines = []
+                for _ in range(8):
+                    line = handle.readline().decode("utf-8", "replace")
+                    if not line:
+                        break
+                    lines.append(line)
+                    if line.startswith("250 "):
+                        break
+                match = re.search(r"PROGRESS=(\d+)", "".join(lines))
+                return int(match.group(1)) if match else None
+        except Exception:
+            return None
+
+    def _wait_tor_ready(self, timeout: float | None = None) -> bool:
+        timeout = timeout if timeout is not None else float(self.config.get("tor_wait_seconds", 25))
+        deadline = time.time() + max(0.0, timeout)
+        while True:
+            percent = self.tor_bootstrap_percent()
+            if percent == 100:
+                return True
+            if time.time() >= deadline:
+                return False
+            time.sleep(1.0)
+
     def verify_ip(self, timeout: float | None = None, first_only: bool = False) -> str:
         """Ask an external service for our IP through the local proxy."""
         timeout = timeout or float(self.config.get("verify_timeout", 12))
@@ -778,6 +820,10 @@ class ExitPool:
                 else:
                     ip = text.splitlines()[0].strip() if text else ""
                 if ip and re.fullmatch(r"[0-9a-fA-F:.]+", ip):
+                    with self._lock:
+                        self.last_verify = now()
+                        if not self.current_ip or proxy_label(self.current) == "direct":
+                            self.current_ip = ip
                     return ip
             except Exception:
                 LOG.debug("verify via %s failed", url, exc_info=True)
@@ -838,6 +884,11 @@ class ExitPool:
             if label == "phone" and self._phone_limit_exceeded():
                 last_error = "phone daily traffic limit exceeded"
                 LOG.info("skipping phone exit: daily traffic limit exceeded")
+                continue
+            if label == "tor" and not self._wait_tor_ready():
+                percent = self.tor_bootstrap_percent()
+                last_error = f"tor is not bootstrapped yet ({percent if percent is not None else 'control port unavailable'}%)"
+                LOG.warning("skipping tor exit: %s", last_error)
                 continue
             with self._lock:
                 self.current = candidate
@@ -909,7 +960,15 @@ class ExitPool:
                     self.current_ip = new_ip
                     self.rotate_count += 1
                     self.last_rotate = now()
+                    self.last_verify = now()
                     self.used_ips.append(new_ip)
+                    self.rotate_history.append({
+                        "time": self.last_rotate,
+                        "from": old_ip,
+                        "to": new_ip,
+                        "exit": label,
+                    })
+                    self.rotate_history = self.rotate_history[-20:]
                     self._save_state()
                 LOG.info("rotated to %s via %s (old %s)", new_ip, label, old_ip or "?")
                 return {"ok": True, "current": label, "current_ip": new_ip,
@@ -976,6 +1035,9 @@ class ExitPool:
                 "used_ips": len(self.used_ips),
                 "rotate_count": self.rotate_count,
                 "last_rotate": self.last_rotate,
+                "last_verify": self.last_verify,
+                "rotate_history": self.rotate_history[-10:],
+                "tor_bootstrap": self.tor_bootstrap_percent(),
                 "exits": [proxy_label(e) for e in self._entries[:50]],
                 "phone_traffic": self.phone_traffic_status(),
             }
@@ -1203,7 +1265,7 @@ class ControlHandler(socketserver.StreamRequestHandler):
                 guard = getattr(server, "guard", None)
                 if guard is not None:
                     payload["guard"] = guard.status()
-                    payload["events"] = guard.recent_events(20)
+                    payload["events"] = guard.recent_events(25)
                 self._json(200, payload)
             elif method == "POST" and path == "/rotate":
                 self._json(200, pool.rotate())
@@ -1243,7 +1305,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.log_file:
         try:
             Path(args.log_file).parent.mkdir(parents=True, exist_ok=True)
-            handlers.append(logging.FileHandler(args.log_file, encoding="utf-8"))
+            from logging.handlers import RotatingFileHandler
+            handlers.append(RotatingFileHandler(args.log_file, maxBytes=5 * 1024 * 1024,
+                                                backupCount=3, encoding="utf-8"))
         except Exception:
             pass
     logging.basicConfig(

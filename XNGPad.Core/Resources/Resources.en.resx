@@ -1463,4 +1463,94 @@ The server is remote. OpenCode rejects its tuple schema, so I send it through a 
   <data name="McpHintLine" xml:space="preserve">
     <value>Pick a server and click Install. Restart OpenCode after installation.</value>
   </data>
+  <data name="EgressCardTitle" xml:space="preserve">
+    <value>Limit bypass</value>
+  </data>
+  <data name="EgressGuardSummary" xml:space="preserve">
+    <value>Auto-rotate: {0}, auto-continue: {1}</value>
+  </data>
+  <data name="CommonOn" xml:space="preserve">
+    <value>on</value>
+  </data>
+  <data name="CommonOff" xml:space="preserve">
+    <value>off</value>
+  </data>
+  <data name="EgressLastEvent" xml:space="preserve">
+    <value>Last event: {0}</value>
+  </data>
+  <data name="EgressNoEventYet" xml:space="preserve">
+    <value>no events yet</value>
+  </data>
+  <data name="EgressTorBootstrap" xml:space="preserve">
+    <value>Tor: bootstrap {0}%</value>
+  </data>
+  <data name="EgressTorNoControl" xml:space="preserve">
+    <value>Tor: control port unavailable</value>
+  </data>
+  <data name="EgressRotateLogTitle" xml:space="preserve">
+    <value>IP rotation log</value>
+  </data>
+  <data name="EgressRotateLogEmpty" xml:space="preserve">
+    <value>no IP rotations yet</value>
+  </data>
+  <data name="EgressTest" xml:space="preserve">
+    <value>Check IP</value>
+  </data>
+  <data name="EgressTestOk" xml:space="preserve">
+    <value>Proxy 127.0.0.1:{0} works, external IP {1}</value>
+  </data>
+  <data name="EgressTestFailed" xml:space="preserve">
+    <value>Proxy is not responding or not passing traffic</value>
+  </data>
+  <data name="EgressPresetTitle" xml:space="preserve">
+    <value>Bypass presets</value>
+  </data>
+  <data name="EgressPresetWarp" xml:space="preserve">
+    <value>WARP only</value>
+  </data>
+  <data name="EgressPresetWarpTor" xml:space="preserve">
+    <value>WARP + Tor</value>
+  </data>
+  <data name="EgressPresetPhoneWarp" xml:space="preserve">
+    <value>Phone + WARP</value>
+  </data>
+  <data name="EgressPresetApplied" xml:space="preserve">
+    <value>Preset applied to the form — press Save</value>
+  </data>
+  <data name="EgressOpenSettings" xml:space="preserve">
+    <value>Bypass settings</value>
+  </data>
+  <data name="BusyEgressTest" xml:space="preserve">
+    <value>Checking proxy...</value>
+  </data>
+  <data name="OpenCodeAlreadyRunning" xml:space="preserve">
+    <value>OpenCode is already running</value>
+  </data>
+  <data name="RepairMcp" xml:space="preserve">
+    <value>Repair MCP</value>
+  </data>
+  <data name="BusyRepairMcp" xml:space="preserve">
+    <value>Checking and repairing MCP...</value>
+  </data>
+  <data name="McpRepaired" xml:space="preserve">
+    <value>MCP repaired. Disabled unresponsive: {0}</value>
+  </data>
+  <data name="AutoStartTaskRune" xml:space="preserve">
+    <value>Rune/OpenCode autostart</value>
+  </data>
+  <data name="AutoStartDisabledByApp" xml:space="preserve">
+    <value>disabled by XNGPad</value>
+  </data>
+  <data name="RuneAutoStartRemoved" xml:space="preserve">
+    <value>Rune autostart disabled (entries: {0})</value>
+  </data>
+  <data name="RuneAutoStartRestored" xml:space="preserve">
+    <value>Rune autostart restored (entries: {0})</value>
+  </data>
+  <data name="RuneAutoStartNone" xml:space="preserve">
+    <value>No Rune autostart entries found</value>
+  </data>
+  <data name="UpdateDownloaded" xml:space="preserve">
+    <value>Update {0} downloaded — it will be installed on the next launch</value>
+  </data>
 </root>

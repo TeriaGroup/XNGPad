@@ -22,13 +22,20 @@ from pathlib import Path
 LOG = logging.getLogger("xngpad-egress")
 
 LIMIT_PATTERNS = [
-    ("opencode_free_limit", re.compile(r"Free usage limit reached|provider\.free-limit|бесплатные сообщения|израсходовали бесплатные", re.I)),
-    ("quota_exceeded", re.compile(r"QuotaExceeded|quota[ _-]?exceeded", re.I)),
-    ("rate_limit", re.compile(r"AI\.Error\.RateLimit|rate[ _-]?limit", re.I)),
+    ("opencode_free_limit", re.compile(
+        r"Free usage limit reached|provider\.free-limit|free[ _-]?limit|"
+        r"бесплатн\w* (?:лимит|сообщени)|израсходованы бесплатные|"
+        r"免费.*(?:限制|上限)|無料.*制限", re.I)),
+    ("quota_exceeded", re.compile(
+        r"QuotaExceeded|quota[ _-]?exceeded|insufficient[ _-]?quota|exceeded your current quota|"
+        r"превышен[а-я]* (?:квота|лимит)|исчерпан[а-я]* (?:квота|лимит)|额度|配额", re.I)),
+    ("rate_limit", re.compile(
+        r"AI\.Error\.RateLimit|rate[ _-]?limit|too many requests|RESOURCE_EXHAUSTED|"
+        r"usage limit|limit reached|请求过多|频率限制", re.I)),
     ("ownapi_429", re.compile(r'"(?:POST|GET) /v1/[^"]*" 429|PoolExhaustedError|REQUEST_QUEUE_TIMEOUT', re.I)),
 ]
 
-SESSION_RE = re.compile(r"sessionID=(ses_[A-Za-z0-9]+)")
+SESSION_RE = re.compile(r"""["']?(?:sessionID|session[.]id|sessionId|session)["']?\s*[=:]\s*["']?(ses_[A-Za-z0-9]+)""")
 
 
 def detect_limit(line: str) -> str | None:
@@ -64,6 +71,9 @@ class LimitGuard:
         self.continue_timeout = float(config.get("continue_timeout_seconds", 240))
         self.cli = str(config.get("opencode_cli") or "").strip()
         self.cwd = str(config.get("opencode_cwd") or "").strip()
+        self.model = str(config.get("opencode_model") or "").strip()
+        self.dedupe_seconds = float(config.get("guard_dedupe_seconds", 20))
+        self._recent_signals: dict[str, float] = {}
 
         self.events: collections.deque = collections.deque(maxlen=80)
         self._continue_attempts: dict[str, list[float]] = collections.defaultdict(list)
@@ -172,7 +182,15 @@ class LimitGuard:
             if now - self._last_handle < self.cooldown_seconds:
                 LOG.info("limit signal %s ignored (cooldown)", event["kind"])
                 return
+            signature = f"{event['kind']}|{event.get('session', '')}|{event.get('source', '')}"
+            if now - self._recent_signals.get(signature, 0.0) < self.dedupe_seconds:
+                LOG.info("limit signal %s ignored (duplicate)", event["kind"])
+                return
             self._last_handle = now
+            self._recent_signals[signature] = now
+            if len(self._recent_signals) > 64:
+                cutoff = now - self.continue_window
+                self._recent_signals = {k: v for k, v in self._recent_signals.items() if v >= cutoff}
         self._record("limit", f"{event['kind']} in {event['source']}",
                      session=event.get("session", ""))
         LOG.warning("limit detected: %s in %s (session %s)",
@@ -224,8 +242,13 @@ class LimitGuard:
         env["https_proxy"] = proxy
         env["no_proxy"] = "localhost,127.0.0.1,::1"
         env["NO_PROXY"] = "localhost,127.0.0.1,::1"
-        args = [self.cli, "run", "--session", session, "--auto", "continue"]
-        self._record("continue", "sending continue to session", session=session)
+        env["NODE_USE_ENV_PROXY"] = "1"
+        args = [self.cli, "run", "--session", session, "--auto"]
+        if self.model:
+            args += ["--model", self.model]
+        args.append("continue")
+        self._record("continue", "sending continue to session" + (f" ({self.model})" if self.model else ""),
+                     session=session)
         try:
             flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
             si = None
@@ -278,6 +301,7 @@ class LimitGuard:
             "auto_continue": self.auto_continue,
             "watching": len(self.watch),
             "cli": bool(self.cli),
+            "model": self.model,
             "session_attempts": {k: len(v) for k, v in self._continue_attempts.items()},
             "events_total": len(events),
             "last_event": events[-1] if events else None,
