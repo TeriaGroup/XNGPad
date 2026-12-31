@@ -146,6 +146,7 @@
         <Grid Grid.Column="1">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
@@ -173,17 +174,18 @@
                 </Button>
             </Grid>
 
-            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
+            <!-- Important messages stay pinned above the scrollable content. -->
+            <Border Grid.Row="1" Style="{StaticResource Card}" Padding="13,11" Margin="28,0,28,14"
+                    BorderBrush="{Binding BannerLevel, Converter={StaticResource BannerBrush}}"
+                    Visibility="{Binding Banner, Converter={StaticResource StrVis}}">
+                <TextBlock Text="{Binding Banner}" TextWrapping="Wrap"
+                           Foreground="{Binding BannerLevel, Converter={StaticResource BannerBrush}}"/>
+            </Border>
+
+            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto"
                           HorizontalScrollBarVisibility="Disabled"
                           PanningMode="VerticalOnly" Padding="28,0,28,24">
                 <StackPanel>
-                    <Border Style="{StaticResource Card}" Padding="13,11" Margin="0,0,0,14"
-                            BorderBrush="{Binding BannerLevel, Converter={StaticResource BannerBrush}}"
-                            Visibility="{Binding Banner, Converter={StaticResource StrVis}}">
-                        <TextBlock Text="{Binding Banner}" TextWrapping="Wrap"
-                                   Foreground="{Binding BannerLevel, Converter={StaticResource BannerBrush}}"/>
-                    </Border>
-
                     <Border Style="{StaticResource Card}" Padding="14,12" Margin="0,0,0,14"
                             Visibility="{Binding IsBusy, Converter={StaticResource BoolVis}}">
                         <StackPanel>

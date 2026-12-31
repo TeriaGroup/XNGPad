@@ -35,6 +35,22 @@ public static class TcpPort
         }
     }
 
+    /// <summary>True when a loopback listener cannot bind the port (in use or reserved by Windows).</summary>
+    public static bool IsUnavailable(int port)
+    {
+        try
+        {
+            using var listener = new TcpListener(IPAddress.Loopback, port);
+            listener.Start();
+            listener.Stop();
+            return false;
+        }
+        catch (SocketException)
+        {
+            return true;
+        }
+    }
+
     private static bool IsLocal(IPAddress address)
     {
         return IPAddress.Any.Equals(address)

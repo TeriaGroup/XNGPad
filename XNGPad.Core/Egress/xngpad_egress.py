@@ -807,6 +807,17 @@ class ExitPool:
                 self.blacklist.clear()
                 entries = list(self._entries)
             old_ip = self.current_ip
+            order = [str(x).strip().lower() for x in (self.config.get("exit_order") or [])]
+
+            def priority(entry: dict) -> int:
+                label = proxy_label(entry).lower()
+                key = label if label in ("warp", "tor", "phone") else "proxies"
+                return order.index(key) if key in order else len(order) + 1
+
+            # Always try exits in configured priority order. A reconnectable
+            # WARP/phone exit is reused first instead of walking through
+            # hundreds of unreliable free proxies after the first rotation.
+            candidates = sorted(entries, key=priority)
         if not old_ip:
             old_ip = self.verify_ip()
             with self._lock:
@@ -815,25 +826,17 @@ class ExitPool:
         attempts = 0
         tried_labels: set[str] = set()
         last_error = ""
-        while attempts < max_attempts and attempts < all_count + len(entries):
-            attempts += 1
-            with self._lock:
-                n = len(self._entries)
-                self.index = (self.index + 1) % n if n else -1
-                candidate = self._entries[self.index] if n else None
-            if not candidate:
+        for candidate in candidates:
+            if attempts >= max_attempts:
                 break
             label = proxy_label(candidate)
             if label in tried_labels:
-                if len(tried_labels) >= len(entries):
-                    break
                 continue
             tried_labels.add(label)
+            attempts += 1
             if label == "phone" and self._phone_limit_exceeded():
                 last_error = "phone daily traffic limit exceeded"
                 LOG.info("skipping phone exit: daily traffic limit exceeded")
-                if len(tried_labels) >= len(entries):
-                    break
                 continue
             with self._lock:
                 self.current = candidate

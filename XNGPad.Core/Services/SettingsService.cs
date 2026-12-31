@@ -29,7 +29,16 @@ public sealed class SettingsService
             if (!File.Exists(FilePath))
                 return new AppSettings();
             var text = File.ReadAllText(FilePath, Encoding.UTF8);
-            return JsonSerializer.Deserialize<AppSettings>(text, JsonOptions) ?? new AppSettings();
+            var settings = JsonSerializer.Deserialize<AppSettings>(text, JsonOptions) ?? new AppSettings();
+            // Windows/Hyper-V may reserve the old 41987/41988 block; move a
+            // stored old default to the safe 18087/18088 pair.
+            if (settings.EgressPort == 41987 && TcpPort.IsUnavailable(41987) && !TcpPort.IsUnavailable(18087))
+            {
+                settings.EgressPort = 18087;
+                if (settings.EgressControlPort == 41988)
+                    settings.EgressControlPort = 18088;
+            }
+            return settings;
         }
         catch
         {

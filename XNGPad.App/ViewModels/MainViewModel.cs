@@ -113,7 +113,7 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] private string editProxyBypass = "";
     [ObservableProperty] private string editOwnApiPort = "8000";
     [ObservableProperty] private bool editEgressEnabled;
-    [ObservableProperty] private string editEgressPort = "41987";
+    [ObservableProperty] private string editEgressPort = "18087";
     [ObservableProperty] private string editEgressProxies = "";
     [ObservableProperty] private string editEgressProxyListUrls = "";
     [ObservableProperty] private string editEgressTorSocks = "";
@@ -1506,7 +1506,7 @@ public partial class MainViewModel : ObservableObject
         _settings.EgressEnabled = EditEgressEnabled;
         _settings.EgressPort = egressPort;
         if (_settings.EgressControlPort == egressPort)
-            _settings.EgressControlPort = egressPort == 41988 ? 41989 : 41988;
+            _settings.EgressControlPort = egressPort == 18088 ? 18089 : 18088;
         _settings.EgressProxies = SplitLines(EditEgressProxies);
         _settings.EgressProxyListUrls = SplitLines(EditEgressProxyListUrls);
         _settings.EgressTorSocks = EditEgressTorSocks.Trim();

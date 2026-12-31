@@ -28,8 +28,8 @@ public sealed class AppSettings
     // Egress rotator (local proxy that OpenCode and OwnApi use instead of a
     // single fixed proxy).  Free exits are WARP/Tor/custom proxy lists.
     public bool EgressEnabled { get; set; }
-    public int EgressPort { get; set; } = 41987;
-    public int EgressControlPort { get; set; } = 41988;
+    public int EgressPort { get; set; } = 18087;
+    public int EgressControlPort { get; set; } = 18088;
     public List<string> EgressProxies { get; set; } = [];
     public List<string> EgressProxyListUrls { get; set; } = [];
     public string EgressTorSocks { get; set; } = "";
@@ -56,9 +56,9 @@ public sealed class AppSettings
     // Interface metric assigned to the RNDIS adapter to keep wired traffic first.
     public int EgressPhoneInterfaceMetric { get; set; } = 600;
 
-    public int ResolvedEgressPort() => EgressPort is > 0 and <= 65535 ? EgressPort : 41987;
+    public int ResolvedEgressPort() => EgressPort is > 0 and <= 65535 ? EgressPort : 18087;
 
-    public int ResolvedEgressControlPort() => EgressControlPort is > 0 and <= 65535 ? EgressControlPort : 41988;
+    public int ResolvedEgressControlPort() => EgressControlPort is > 0 and <= 65535 ? EgressControlPort : 18088;
 
     public string ResolvedUrl()
     {

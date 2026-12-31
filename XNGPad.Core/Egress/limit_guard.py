@@ -22,7 +22,7 @@ from pathlib import Path
 LOG = logging.getLogger("xngpad-egress")
 
 LIMIT_PATTERNS = [
-    ("opencode_free_limit", re.compile(r"Free usage limit reached", re.I)),
+    ("opencode_free_limit", re.compile(r"Free usage limit reached|provider\.free-limit|бесплатные сообщения|израсходовали бесплатные", re.I)),
     ("quota_exceeded", re.compile(r"QuotaExceeded|quota[ _-]?exceeded", re.I)),
     ("rate_limit", re.compile(r"AI\.Error\.RateLimit|rate[ _-]?limit", re.I)),
     ("ownapi_429", re.compile(r'"(?:POST|GET) /v1/[^"]*" 429|PoolExhaustedError|REQUEST_QUEUE_TIMEOUT', re.I)),
@@ -224,7 +224,7 @@ class LimitGuard:
         env["https_proxy"] = proxy
         env["no_proxy"] = "localhost,127.0.0.1,::1"
         env["NO_PROXY"] = "localhost,127.0.0.1,::1"
-        args = [self.cli, "run", "--session", session, "--prompt", "continue", "--auto"]
+        args = [self.cli, "run", "--session", session, "--auto", "continue"]
         self._record("continue", "sending continue to session", session=session)
         try:
             proc = subprocess.run(

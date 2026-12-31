@@ -708,15 +708,20 @@ public sealed class EgressService
         Directory.CreateDirectory(Path.GetDirectoryName(TorConfigPath())!);
         Directory.CreateDirectory(Path.GetDirectoryName(TorLogPath())!);
         var controlPort = port == 9051 ? 9052 : 9051;
+        // Tor treats backslashes in quoted paths as escape sequences, so
+        // Windows paths must use forward slashes in torrc.
+        static string TorPath(string value) => value.Replace("\\", "\\\\");
         var lines = new List<string>
         {
             $"SocksPort {host}:{port}",
             $"ControlPort 127.0.0.1:{controlPort}",
             "CookieAuthentication 0",
-            $"DataDirectory \"{dataDir}\"",
-            $"GeoIPFile \"{Path.Combine(root, "data", "geoip")}\"",
-            $"GeoIPv6File \"{Path.Combine(root, "data", "geoip6")}\"",
-            $"Log notice file \"{TorLogPath()}\""
+            $"DataDirectory \"{TorPath(dataDir)}\"",
+            $"GeoIPFile \"{TorPath(Path.Combine(root, "data", "geoip"))}\"",
+            $"GeoIPv6File \"{TorPath(Path.Combine(root, "data", "geoip6"))}\"",
+            // Relative file name in WorkingDirectory (= tor root): Tor on
+            // Windows rejects absolute quoted log paths.
+            "Log notice file tor.log"
         };
         if (TryParseHostPort(settings.EgressWarpSocks, out var warpHost, out var warpPort))
             lines.Add($"Socks5Proxy {warpHost}:{warpPort}");
